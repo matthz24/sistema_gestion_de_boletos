@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Restablecer contraseña · EvenTicket</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet"
+              href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+        <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+        <link rel="stylesheet" th:href="@{/css/catalogo.css}">
+        <link rel="stylesheet" th:href="@{/css/auth.css}">
+    </head>
+    <body>
+        <main class="auth auth--recovery">
+
+            <aside class="auth-art auth-art--indigo" aria-label="Información de EvenTicket">
+                <a th:replace="~{general/fragmentos :: marca('marca-clara')}"></a>
+
+                <div class="art-orb art-orb--one" aria-hidden="true"></div>
+                <div class="art-orb art-orb--two" aria-hidden="true"></div>
+                <div class="art-orb art-orb--three" aria-hidden="true"></div>
+                <div class="recovery-orb recovery-orb--four" aria-hidden="true"></div>
+
+                <section class="art-copy">
+                    <span class="eyebrow eyebrow--glass">RECUPERACIÓN DE CUENTA</span>
+                    <h1>Vuelve a tus<br>próximos eventos.</h1>
+                    <p>
+                        Recupera el acceso a tu cuenta y continúa disfrutando
+                        de tus experiencias favoritas.
+                    </p>
+
+                    <div class="security-card">
+                        <strong>Tu cuenta está protegida</strong>
+                        <span>
+                            Te enviaremos un enlace de recuperación al correo asociado
+                            con tu cuenta.
+                        </span>
+                    </div>
+                </section>
+
+                <small class="recovery-caption">EVENTICKET · EVENTOS QUE CONECTAN</small>
+            </aside>
+
+            <section class="auth-main">
+                <div class="auth-form-wrap recovery-wrap">
+
+                    <div class="mobile-brand">
+                        <a th:replace="~{general/fragmentos :: marca('')}"></a>
+                    </div>
+
+                    <a class="back-link" th:href="@{/login}">
+                        <span aria-hidden="true">←</span>
+                        Volver a iniciar sesión
+                    </a>
+
+                    <span class="eyebrow">NUEVA CONTRASEÑA</span>
+                    <h2>Crea tu nueva contraseña</h2>
+                    <p class="intro">
+                        Escribe una contraseña segura de al menos 8 caracteres.
+                        La anterior dejará de funcionar.
+                    </p>
+
+                    <div class="alert" role="alert" th:if="${error}" th:text="${error}">
+                        Las contraseñas no coinciden.
+                    </div>
+
+                    <form th:action="@{/auth/restablecer}" method="post" class="form-stack">
+                        <input type="hidden" name="token" th:value="${token}">
+
+                        <div class="field">
+                            <label for="nuevaContrasena">Nueva contraseña</label>
+                            <input id="nuevaContrasena"
+                                   name="nuevaContrasena"
+                                   type="password"
+                                   placeholder="Mínimo 8 caracteres"
+                                   autocomplete="new-password"
+                                   minlength="8"
+                                   maxlength="72"
+                                   required
+                                   autofocus>
+                        </div>
+
+                        <div class="field">
+                            <label for="confirmarContrasena">Confirmar contraseña</label>
+                            <input id="confirmarContrasena"
+                                   name="confirmarContrasena"
+                                   type="password"
+                                   placeholder="Repite la contraseña"
+                                   autocomplete="new-password"
+                                   minlength="8"
+                                   maxlength="72"
+                                   required>
+                        </div>
+
+                        <button class="button button--primary button--wide" type="submit">
+                            Guardar contraseña
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </form>
+
+                    <aside class="note note--security">
+                        <b>¿No recuerdas tu contraseña?</b>
+                        <span>
+                            Solicita un enlace nuevo desde
+                            <a th:href="@{/auth/recuperar}">recuperar contraseña</a>.
+                        </span>
+                    </aside>
+
+                    <p class="support">
+                        ¿Necesitas ayuda?
+                        <a th:href="@{/}">Contacta con EvenTicket</a>
+                    </p>
+                </div>
+            </section>
+        </main>
+    </body>
+</html>
