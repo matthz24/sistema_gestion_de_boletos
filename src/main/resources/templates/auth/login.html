@@ -44,6 +44,9 @@
                     <div class="alert alert--success" role="status" th:if="${param.logout}">
                         Cerraste sesión correctamente.
                     </div>
+                    <div class="alert alert--success" role="status" th:if="${param.recuperada}">
+                        Contraseña restablecida correctamente. Inicia sesión con tu nueva contraseña.
+                    </div>
 
                     <form th:action="@{/login}" method="post" class="form-stack">
 
