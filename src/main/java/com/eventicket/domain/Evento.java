@@ -81,6 +81,11 @@ public class Evento implements Serializable {
     @JoinColumn(name = "id_venue")
     private Venue venue;
 
+    // Nullable para conservar eventos de prueba antiguos; los nuevos siempre asignan propietario.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_organizador")
+    private Usuario organizador;
+
     @OneToMany(mappedBy = "evento", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("precio DESC")
     private List<TipoEntrada> tiposEntrada = new ArrayList<>();

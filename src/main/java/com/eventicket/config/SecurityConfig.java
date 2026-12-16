@@ -35,10 +35,11 @@ public class SecurityConfig {
                                 "/favicon.ico", "/error").permitAll()
                         .requestMatchers("/login", "/auth/**").permitAll()
                         .requestMatchers("/acceso_denegado").permitAll()
-                        .requestMatchers("/organizador/solicitud").permitAll()
+                        .requestMatchers("/organizador/solicitud").hasRole("COMPRADOR")
                         .requestMatchers("/admin/organizadores/**", "/admin/venues/**")
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers("/organizador/eventos/**").hasAnyRole("ORGANIZADOR", "ADMINISTRADOR")
+                        .requestMatchers("/carrito/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

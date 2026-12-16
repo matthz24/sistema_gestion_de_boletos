@@ -6,6 +6,7 @@ package com.eventicket.repository;
 
 import com.eventicket.domain.Evento;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,6 +22,12 @@ import org.springframework.stereotype.Repository;
 public interface EventoRepository extends JpaRepository<Evento, Long> {
 
     boolean existsByVenue_Id(Long venueId);
+
+    void deleteByOrganizadorIsNullAndTituloIn(Collection<String> titulos);
+
+    List<Evento> findByOrganizador_IdOrderByFechaHoraAsc(Long organizadorId);
+
+    Optional<Evento> findByIdAndOrganizador_Id(Long id, Long organizadorId);
 
     // Consulta derivada: se usa para armar la lista de meses del filtro de fecha.
     List<Evento> findByActivoTrueOrderByFechaHoraAsc();

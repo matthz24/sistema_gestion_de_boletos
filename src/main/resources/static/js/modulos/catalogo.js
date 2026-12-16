@@ -13,6 +13,8 @@ document.querySelectorAll('.cat-filtros select').forEach(function (select) {
     var MAXIMO = 10;
     var subtotal = document.getElementById('subtotal');
     var boton = document.getElementById('btnCarrito');
+    var formulario = document.getElementById('formAgregarCarrito');
+    var campos = document.getElementById('camposSeleccionCarrito');
     var mensaje = document.getElementById('mensajeCarrito');
 
     function formato(valor) {
@@ -23,10 +25,16 @@ document.querySelectorAll('.cat-filtros select').forEach(function (select) {
         return parseInt(fila.querySelector('[data-cantidad]').textContent, 10) || 0;
     }
 
+    function disponiblesDe(fila) {
+        return parseInt(fila.dataset.disponibles, 10) || 0;
+    }
+
     function actualizar() {
         var total = 0;
         panel.querySelectorAll('[data-ticket]').forEach(function (fila) {
-            total += cantidadDe(fila) * parseInt(fila.dataset.precio, 10);
+            var cantidad = Math.min(MAXIMO, disponiblesDe(fila), cantidadDe(fila));
+            fila.querySelector('[data-cantidad]').textContent = cantidad;
+            total += cantidad * (parseInt(fila.dataset.precio, 10) || 0);
         });
         subtotal.textContent = formato(total);
         boton.disabled = total === 0;
@@ -37,30 +45,44 @@ document.querySelectorAll('.cat-filtros select').forEach(function (select) {
         if (!control) {
             return;
         }
+
         var fila = control.closest('[data-ticket]');
         var cantidad = cantidadDe(fila);
         cantidad = control.dataset.accion === 'mas'
-                ? Math.min(MAXIMO, cantidad + 1)
+                ? Math.min(MAXIMO, disponiblesDe(fila), cantidad + 1)
                 : Math.max(0, cantidad - 1);
         fila.querySelector('[data-cantidad]').textContent = cantidad;
         mensaje.hidden = true;
         actualizar();
     });
 
-    // El carrito es de otro módulo: aquí solo se avisa con un evento del documento.
-    boton.addEventListener('click', function () {
-        var items = [];
+    formulario.addEventListener('submit', function (evento) {
+        campos.replaceChildren();
+        var indice = 0;
+
         panel.querySelectorAll('[data-ticket]').forEach(function (fila) {
             var cantidad = cantidadDe(fila);
             if (cantidad > 0) {
-                items.push({ tipoEntradaId: Number(fila.dataset.id), cantidad: cantidad });
+                var id = document.createElement('input');
+                id.type = 'hidden';
+                id.name = 'items[' + indice + '].tipoEntradaId';
+                id.value = fila.dataset.id;
+                campos.appendChild(id);
+
+                var unidades = document.createElement('input');
+                unidades.type = 'hidden';
+                unidades.name = 'items[' + indice + '].cantidad';
+                unidades.value = cantidad;
+                campos.appendChild(unidades);
+                indice++;
             }
         });
-        document.dispatchEvent(new CustomEvent('eventicket:agregar-carrito', {
-            detail: { eventoId: Number(panel.dataset.evento), items: items }
-        }));
-        mensaje.textContent = 'Boletos seleccionados. El carrito se conectará en el módulo de compra.';
-        mensaje.hidden = false;
+
+        if (indice === 0) {
+            evento.preventDefault();
+            mensaje.textContent = 'Selecciona al menos un boleto.';
+            mensaje.hidden = false;
+        }
     });
 
     actualizar();

@@ -26,7 +26,7 @@ public class TipoEntradaForm {
     private String nombre;
 
     @NotNull(message = "Escriba el precio.")
-    @DecimalMin(value = "0.01", message = "El precio debe ser mayor que cero.")
+    @DecimalMin(value = "0.00", message = "El precio no puede ser negativo.")
     private BigDecimal precio;
 
     @NotNull(message = "Escriba la cantidad disponible.")
