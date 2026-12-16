@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head('Mis eventos | EvenTicket')}"></head>
+    <body>
+        <div class="admin-layout">
+            <aside th:replace="~{organizador/fragmentos :: menuOrganizador}"></aside>
+
+            <main class="admin-main">
+                <header class="barra-superior">
+                    <span>Mis eventos</span>
+                    <a class="ms-auto" th:href="@{/eventos}">Vista previa del sistema</a>
+                </header>
+
+                <div class="admin-contenido">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                        <div>
+                            <h1 class="h2 mb-2">Mis eventos</h1>
+                            <p class="text-secondary mb-0">
+                                Revisa tus borradores y publica los eventos listos para la venta.
+                            </p>
+                        </div>
+                        <a class="btn btn-primary" th:href="@{/organizador/eventos/nuevo}">
+                            Crear evento
+                        </a>
+                    </div>
+
+                    <div th:replace="~{general/fragmentos :: mostrarMensajes}"></div>
+
+                    <section class="card">
+                        <div class="card-body">
+                            <div th:if="${#lists.isEmpty(eventos)}" class="text-center py-5">
+                                <h2 class="h5">Aún no tienes eventos</h2>
+                                <p class="text-secondary">Cuando crees un evento, aparecerá en esta lista.</p>
+                                <a class="btn btn-primary" th:href="@{/organizador/eventos/nuevo}">
+                                    Crear mi primer evento
+                                </a>
+                            </div>
+
+                            <div class="table-responsive" th:unless="${#lists.isEmpty(eventos)}">
+                                <table class="table align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Evento</th>
+                                            <th>Fecha</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="evento : ${eventos}">
+                                            <td>
+                                                <strong th:text="${evento.titulo}">Nombre del evento</strong>
+                                            </td>
+                                            <td th:text="${#temporals.format(evento.fechaHora, 'dd/MM/yyyy HH:mm')}">
+                                                01/01/2027 19:00
+                                            </td>
+                                            <td>
+                                                <span class="badge"
+                                                      th:classappend="${evento.activo} ? ' text-bg-success' : ' text-bg-secondary'"
+                                                      th:text="${evento.activo} ? 'Publicado' : 'Borrador'">
+                                                    Borrador
+                                                </span>
+                                            </td>
+                                            <td class="d-flex flex-wrap gap-2">
+                                                <form th:if="${!evento.activo}"
+                                                      th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}"
+                                                      method="post">
+                                                    <button class="btn btn-sm btn-primary" type="submit">
+                                                        Publicar
+                                                    </button>
+                                                </form>
+                                                <a th:if="${evento.activo}"
+                                                   class="btn btn-sm btn-outline-primary"
+                                                   th:href="@{/eventos/{id}(id=${evento.id})}">
+                                                    Ver evento
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </body>
+</html>

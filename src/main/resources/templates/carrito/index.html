@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{catalogo/fragmentos :: head('Carrito | EvenTicket')}"></head>
+    <body class="checkout-page">
+        <header th:replace="~{catalogo/fragmentos :: navPublica}"></header>
+
+        <main class="checkout-shell container-fluid">
+            <div class="checkout-heading">
+                <h1>Tu entrada está a un paso</h1>
+                <p>Compra segura · tus boletos llegarán al correo electrónico.</p>
+            </div>
+
+            <nav class="checkout-progress" aria-label="Progreso de compra">
+                <span class="checkout-progress-current">01&nbsp; CARRITO</span>
+                <span>02&nbsp; PAGO</span>
+                <span>03&nbsp; CONFIRMACIÓN</span>
+            </nav>
+
+            <div th:replace="~{general/fragmentos :: mostrarMensajes}"></div>
+
+            <section th:if="${#lists.isEmpty(resumen.eventos)}" class="checkout-empty">
+                <h2>Tu carrito está vacío</h2>
+                <p>Explora los eventos y agrega tus boletos para continuar.</p>
+                <a class="cat-btn cat-btn-principal" th:href="@{/eventos}">Explorar eventos</a>
+            </section>
+
+            <div class="checkout-layout" th:unless="${#lists.isEmpty(resumen.eventos)}">
+                <section class="checkout-main-column" aria-label="Detalle y método de pago">
+                    <article class="checkout-order-card" th:each="evento : ${resumen.eventos}">
+                        <div class="checkout-poster" th:style="${evento.estiloFondo}">
+                            <img class="checkout-poster-orbit"
+                                 th:src="@{/img/checkout/ilustracion-circulo.svg}"
+                                 alt="">
+                            <img class="checkout-poster-disc"
+                                 th:src="@{/img/checkout/ilustracion-disco.svg}"
+                                 alt="">
+                            <span class="checkout-poster-rule"></span>
+                            <strong class="checkout-poster-title" th:text="${evento.titulo}">Festival</strong>
+                            <small class="checkout-poster-date" th:text="${evento.fechaBanner}">12 OCT</small>
+                        </div>
+
+                        <div class="checkout-order-info">
+                            <h2 th:text="${evento.titulo}">Festival Bruma 2026</h2>
+                            <p class="checkout-event-meta"
+                               th:text="|${evento.fechaLarga} · ${evento.venueNombre}|">
+                                Sábado 12 oct · 7:00 pm · Parque Viva
+                            </p>
+
+                            <div class="checkout-ticket-list">
+                                <div class="checkout-ticket-row" th:each="linea : ${evento.lineas}">
+                                    <div class="checkout-ticket-left">
+                                        <span class="checkout-ticket-badge"
+                                              th:text="|${linea.tipoEntradaNombre} × ${linea.cantidad}|">
+                                            VIP × 1
+                                        </span>
+                                        <div class="checkout-ticket-actions" aria-label="Modificar boletos">
+                                            <form th:action="@{/carrito/actualizar}" method="post">
+                                                <input type="hidden" name="tipoEntradaId" th:value="${linea.tipoEntradaId}">
+                                                <button type="submit" name="cantidad"
+                                                        th:value="${linea.cantidad - 1}"
+                                                        aria-label="Quitar un boleto">−</button>
+                                                <button type="submit" name="cantidad"
+                                                        th:value="${linea.cantidad + 1}"
+                                                        th:disabled="${linea.cantidad >= linea.disponibles or linea.cantidad >= 10}"
+                                                        aria-label="Agregar un boleto">+</button>
+                                            </form>
+                                            <form th:action="@{/carrito/eliminar}" method="post">
+                                                <input type="hidden" name="tipoEntradaId" th:value="${linea.tipoEntradaId}">
+                                                <button type="submit" aria-label="Quitar categoría del carrito">×</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <strong class="checkout-ticket-price"
+                                            th:text="|₡${#numbers.formatInteger(linea.subtotal, 1, 'WHITESPACE')}|">
+                                        ₡42 000
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <section class="checkout-payment-section">
+                        <h2>Método de pago</h2>
+
+                        <label class="checkout-payment-option checkout-paypal-option"
+                               data-payment-option for="pagoPayPal">
+                            <input class="checkout-radio-input" type="radio" id="pagoPayPal"
+                                   name="metodoPagoVista" value="paypal">
+                            <img class="checkout-radio-image" data-radio-image
+                                 th:src="@{/img/checkout/radio.svg}"
+                                 th:attr="data-radio-off=@{/img/checkout/radio.svg},data-radio-on=@{/img/checkout/radio-seleccionado.svg}"
+                                 alt="">
+                            <span class="checkout-payment-copy">
+                                <strong>Pagar con PayPal</strong>
+                                <small>Serás redirigido a PayPal para completar el pago.</small>
+                            </span>
+                            <span class="checkout-brand checkout-brand-dark">PayPal</span>
+                        </label>
+
+                        <section class="checkout-payment-option checkout-card-option is-selected"
+                                 id="opcionTarjeta" data-payment-option>
+                            <label class="checkout-card-heading" for="pagoTarjeta">
+                                <input class="checkout-radio-input" type="radio" id="pagoTarjeta"
+                                       name="metodoPagoVista" value="tarjeta" checked>
+                                <img class="checkout-radio-image" data-radio-image
+                                     th:src="@{/img/checkout/radio-seleccionado.svg}"
+                                     th:attr="data-radio-off=@{/img/checkout/radio.svg},data-radio-on=@{/img/checkout/radio-seleccionado.svg}"
+                                     alt="">
+                                <span><strong>Tarjeta de débito o crédito</strong></span>
+                            </label>
+                            <span class="checkout-secure-badge">PAGO SEGURO</span>
+
+                            <div class="checkout-card-fields" id="camposTarjeta">
+                                <label class="checkout-field checkout-field-name">
+                                    <span>Nombre del titular</span>
+                                    <input class="form-control" type="text" placeholder="Como aparece en la tarjeta" readonly aria-disabled="true">
+                                </label>
+                                <label class="checkout-field checkout-field-number">
+                                    <span>Número de tarjeta</span>
+                                    <input class="form-control" type="text" value="••••  ••••  ••••  4242" readonly aria-disabled="true">
+                                </label>
+                                <label class="checkout-field checkout-field-expiry">
+                                    <span>Vencimiento</span>
+                                    <input class="form-control" type="text" placeholder="MM / AA" readonly aria-disabled="true">
+                                </label>
+                                <label class="checkout-field checkout-field-cvv">
+                                    <span>CVV</span>
+                                    <input class="form-control" type="text" placeholder="•••" readonly aria-disabled="true">
+                                </label>
+                            </div>
+                        </section>
+                    </section>
+                </section>
+
+                <aside class="checkout-summary" aria-label="Resumen del pedido">
+                    <h2>Resumen del pedido</h2>
+
+                    <div class="checkout-summary-items">
+                        <div class="checkout-summary-row" th:each="evento : ${resumen.eventos}">
+                            <div class="checkout-summary-event" th:each="linea : ${evento.lineas}">
+                                <span th:text="|${evento.titulo} · ${linea.tipoEntradaNombre} × ${linea.cantidad}|">
+                                    Festival Bruma · VIP × 1
+                                </span>
+                                <strong th:text="|₡${#numbers.formatInteger(linea.subtotal, 1, 'WHITESPACE')}|">
+                                    ₡42 000
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-summary-row checkout-fee-row">
+                        <span>Cargo por servicio</span>
+                        <strong th:text="|₡${#numbers.formatInteger(resumen.cargoServicio, 1, 'WHITESPACE')}|">
+                            ₡2 100
+                        </strong>
+                    </div>
+
+                    <div class="checkout-summary-total">
+                        <span>Total a pagar</span>
+                        <strong th:text="|₡${#numbers.formatInteger(resumen.total, 1, 'WHITESPACE')}|">
+                            ₡44 100
+                        </strong>
+                    </div>
+
+                    <label class="checkout-terms" for="aceptaCondiciones">
+                        <input id="aceptaCondiciones" type="checkbox">
+                        <span>Acepto las condiciones de compra.</span>
+                    </label>
+
+                    <button class="btn checkout-pay-button" id="btnPagar" type="button">
+                        Pagar <span th:text="|₡${#numbers.formatInteger(resumen.total, 1, 'WHITESPACE')}|">₡44 100</span>
+                    </button>
+                    <p class="checkout-pay-note" id="avisoPago" role="status" hidden></p>
+                    <p class="checkout-security-note">
+                        <span aria-hidden="true">🔒</span>
+                        Pago protegido. La integración de pago se habilitará en las historias HU 8 y HU 9.
+                    </p>
+
+                    <div class="checkout-brands" aria-label="Métodos de pago previstos">
+                        <span class="checkout-brand checkout-brand-dark">VISA</span>
+                        <span class="checkout-brand checkout-brand-light">Mastercard</span>
+                        <span class="checkout-brand checkout-brand-dark">PayPal</span>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <script th:src="@{/js/modulos/checkout.js}"></script>
+    </body>
+</html>

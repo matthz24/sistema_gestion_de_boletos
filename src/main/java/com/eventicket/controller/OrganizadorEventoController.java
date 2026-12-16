@@ -11,9 +11,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -37,23 +39,50 @@ public class OrganizadorEventoController {
         return "evento/crear";
     }
 
+    @GetMapping("/mis-eventos")
+    public String misEventos(Authentication authentication, Model model) {
+        model.addAttribute(
+                "eventos",
+                eventoService.listarDelOrganizador(authentication.getName())
+        );
+        model.addAttribute("menuActivo", "mis-eventos");
+        return "organizador/mis-eventos";
+    }
+
+    @PostMapping("/{id}/publicar")
+    public String publicar(
+            @PathVariable Long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        try {
+            eventoService.publicar(id, authentication.getName());
+            redirectAttributes.addFlashAttribute(
+                    "aviso", "El evento se publicó correctamente."
+            );
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/organizador/eventos/mis-eventos";
+    }
+
     @PostMapping("/nuevo")
     public String guardar(@Valid @ModelAttribute("eventoForm") EventoForm form,
                           BindingResult bindingResult,
                           Model model,
-                          RedirectAttributes redirectAttributes) {
+                          RedirectAttributes redirectAttributes,
+                          Authentication authentication) {
         if (bindingResult.hasErrors()) {
             prepararFormulario(model);
             return "evento/crear";
         }
 
         try {
-            eventoService.crearBorrador(form);
+            eventoService.crearBorrador(form, authentication.getName());
             redirectAttributes.addFlashAttribute(
                     "aviso", "El evento se guardó como borrador."
             );
             return "redirect:/organizador/eventos/nuevo?exito";
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             bindingResult.reject("evento", e.getMessage());
             prepararFormulario(model);
             return "evento/crear";

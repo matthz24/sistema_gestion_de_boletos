@@ -16,7 +16,7 @@
                 </label>
                 <div class="campos-dobles">
                     <label>Correo de contacto
-                        <input type="email" th:field="*{correo}" maxlength="160" required>
+                        <input type="email" th:field="*{correo}" maxlength="160" readonly required>
                         <small class="error" th:errors="*{correo}"></small>
                     </label>
                     <label>Teléfono
@@ -82,7 +82,10 @@
 
             <nav class="navegacion-admin" aria-label="Navegación de organizador">
                 <span class="nav-inactivo"><span>○</span> Resumen</span>
-                <span class="nav-inactivo"><span>○</span> Mis eventos</span>
+                <a th:classappend="${menuActivo == 'mis-eventos'} ? ' activo' : ''"
+                   th:href="@{/organizador/eventos/mis-eventos}">
+                    <span>○</span> Mis eventos
+                </a>
                 <span class="nav-inactivo"><span>○</span> Estado de eventos</span>
                 <a th:classappend="${menuActivo == 'crear-evento'} ? ' activo' : ''"
                    th:href="@{/organizador/eventos/nuevo}">
@@ -161,11 +164,9 @@
             <div class="vacio" th:if="${solicitudes == null or solicitudes.empty}">
                 <span>✓</span><h3>No hay solicitudes pendientes</h3>
                 <p>Las nuevas solicitudes de organizadores aparecerán aquí.</p>
-                <a th:href="@{/organizador/solicitud}">Ver formulario de solicitud →</a>
             </div>
             <footer class="pie-tabla">
                 <span th:text="|Mostrando ${solicitudes.size()} solicitudes pendientes|">Mostrando solicitudes pendientes</span>
-                <a th:href="@{/organizador/solicitud}">Ver formulario público →</a>
             </footer>
         </section>
 
@@ -176,7 +177,7 @@
                 <h2>Rechazar solicitud</h2>
                 <p>Deja claro el motivo para que la organización sepa cómo proceder.</p>
                 <label th:for="|motivo-${solicitud.id}|">Motivo del rechazo</label>
-                <textarea th:id="|motivo-${solicitud.id}|" name="motivo" maxlength="1000" placeholder="Explica por qué no se puede aprobar la solicitud." required></textarea>
+                <textarea th:id="|motivo-${solicitud.id}|" name="motivo" maxlength="1000" placeholder="Motivo opcional"></textarea>
                 <div class="acciones-modal">
                     <button class="boton boton-secundario" type="button" th:attr="data-cerrar='rechazo-' + ${solicitud.id}">Volver a solicitudes</button>
                     <button class="boton boton-rechazar" type="submit">Confirmar rechazo</button>

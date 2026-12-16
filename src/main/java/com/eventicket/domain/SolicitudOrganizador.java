@@ -1,7 +1,6 @@
 package com.eventicket.domain;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -58,8 +57,11 @@ public class SolicitudOrganizador implements Serializable {
     @Size(max = 180)
     private String tipoEventos;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario")
+    private Usuario usuario;
+
     @Transient
-    @AssertTrue(message = "Confirme que la información de la organización es correcta.")
     private boolean informacionCorrecta;
 
     @Enumerated(EnumType.STRING)

@@ -13,6 +13,7 @@
         <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
         <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.css}">
         <link rel="stylesheet" th:href="@{/css/catalogo.css}">
+        <link rel="stylesheet" th:if="${titulo == 'Carrito | EvenTicket'}" th:href="@{/css/checkout.css}">
     </head>
 
     <header th:fragment="navPublica" class="cat-nav">
@@ -23,11 +24,12 @@
                 <a class="activo" th:href="@{/eventos}">Explorar</a>
                 <a th:href="@{/eventos#filtros}">Categorías</a>
                 <a th:href="@{/eventos}">Ayuda</a>
+                <a th:href="@{/carrito}">Carrito</a>
             </nav>
 
             <!-- Visitante -->
             <div class="cat-nav-acciones" sec:authorize="!isAuthenticated()">
-                <a class="cat-btn cat-btn-borde cat-btn-chico" th:href="@{/login}">Iniciar sesión</a>
+                <a class="cat-btn cat-btn-borde cat-btn-chico cat-auth-login" th:href="@{/login}">Iniciar sesión</a>
                 <a class="cat-btn cat-btn-principal cat-btn-chico" th:href="@{/auth/registro}">Registrarse</a>
             </div>
 
@@ -38,6 +40,12 @@
                     <i class="fas fa-user cat-usuario-avatar"></i>
                     <span class="cat-usuario-nombre" sec:authentication="name">usuario</span>
                 </span>
+                <a class="cat-btn cat-btn-borde cat-btn-chico cat-link-panel"
+                   sec:authorize="hasRole('ORGANIZADOR')"
+                   th:href="@{/organizador/eventos/mis-eventos}">Panel organizador</a>
+                <a class="cat-btn cat-btn-borde cat-btn-chico cat-link-panel"
+                   sec:authorize="hasRole('ADMINISTRADOR')"
+                   th:href="@{/admin/organizadores/pendientes}">Administración</a>
                 <button class="cat-btn cat-btn-borde cat-btn-chico" type="submit">Cerrar sesión</button>
             </form>
         </div>
@@ -102,9 +110,13 @@
         <span class="cat-pill">ENTRADAS</span>
         <h3>Elige tus boletos</h3>
 
+        <form id="formAgregarCarrito" th:action="@{/carrito/agregar}" method="post">
+            <input type="hidden" name="eventoId" th:value="${evento.id}">
+            <div id="camposSeleccionCarrito"></div>
+
         <div class="cat-tickets" th:if="${!evento.tiposEntrada.empty}">
             <div class="cat-ticket" data-ticket th:each="t, i : ${evento.tiposEntrada}"
-                 th:attr="data-id=${t.id},data-precio=${t.precio.intValue()}">
+                 th:attr="data-id=${t.id},data-precio=${t.precio.intValue()},data-disponibles=${t.cantidad}">
                 <strong class="cat-ticket-nombre" th:text="${t.nombre}">General</strong>
                 <strong class="cat-ticket-precio"
                         th:text="${'₡' + #numbers.formatInteger(t.precio.intValue(), 1, 'WHITESPACE')}">₡0</strong>
@@ -122,8 +134,9 @@
             <span>Subtotal</span>
             <strong id="subtotal">₡0</strong>
         </div>
-        <button type="button" id="btnCarrito" class="cat-btn cat-btn-principal cat-btn-ancho">Agregar al carrito →</button>
-        <p class="cat-nota-carrito" id="mensajeCarrito" hidden></p>
+        <button type="submit" id="btnCarrito" class="cat-btn cat-btn-principal cat-btn-ancho">Agregar al carrito →</button>
+        <p class="cat-nota-carrito" id="mensajeCarrito" role="alert" hidden></p>
+        </form>
     </aside>
 
 </body>

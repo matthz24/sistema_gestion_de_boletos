@@ -45,7 +45,7 @@ public class AdministradorOrganizadorController {
 
     @PostMapping("/{id}/rechazar")
     public String rechazar(@PathVariable("id") Long id,
-                           @RequestParam("motivo") String motivo,
+                           @RequestParam(name = "motivo", required = false) String motivo,
                            RedirectAttributes redirectAttributes) {
         try {
             solicitudService.rechazar(id, motivo);
