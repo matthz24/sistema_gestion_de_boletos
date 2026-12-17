@@ -210,6 +210,14 @@ public class CarritoService {
         obtenerOCrear(session).getCantidades().remove(tipoEntradaId);
     }
 
+    public Map<Long, Integer> obtenerCantidades(HttpSession session) {
+        return new LinkedHashMap<>(obtenerOCrear(session).getCantidades());
+    }
+
+    public void limpiar(HttpSession session) {
+        session.removeAttribute(ATRIBUTO_CARRITO);
+    }
+
     private CarritoSesion obtenerOCrear(HttpSession session) {
         Object valor = session.getAttribute(ATRIBUTO_CARRITO);
 

@@ -4,6 +4,7 @@
  */
 package com.eventicket.controller;
 import com.eventicket.datos.CarritoAgregarForm;
+import com.eventicket.datos.PagoTarjetaForm;
 import com.eventicket.service.CarritoService;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class CarritoController {
     @GetMapping
     public String mostrar(HttpSession session, Model model) {
         model.addAttribute("resumen", carritoService.obtenerResumen(session));
+        model.addAttribute("pagoTarjetaForm", new PagoTarjetaForm());
         return "carrito/index";
     }
 

@@ -37,7 +37,9 @@
                                     <form id="eventoForm"
                                           th:action="@{/organizador/eventos/nuevo}"
                                           th:object="${eventoForm}"
-                                          method="post">
+                                          method="post"
+                                          enctype="multipart/form-data">
+
 
                                         <div class="alert alert-danger"
                                              th:if="${#fields.hasGlobalErrors()}">
@@ -319,6 +321,36 @@
                                     <p class="text-secondary">
                                         Revisa los datos antes de guardar el evento.
                                     </p>
+
+                                    <section class="evento-imagenes mb-4" aria-label="Imágenes del evento">
+                                        <div>
+                                            <h3 class="h6 mb-2">Portada del evento</h3>
+                                            <label class="evento-upload-zone" for="inputPortada">
+                                                <span class="evento-upload-icon" aria-hidden="true">↑</span>
+                                                <strong id="textoPortada">Subir portada</strong>
+                                                <small>PNG o JPG · máx. 10 MB</small>
+                                                <img id="previewPortada" class="evento-upload-preview" alt="" hidden>
+                                            </label>
+                                            <input type="file" id="inputPortada" name="portada"
+                                                   form="eventoForm"
+                                                   accept="image/png,image/jpeg" hidden>
+                                            <small class="evento-upload-estado" id="estadoPortada" hidden></small>
+                                        </div>
+
+                                        <div>
+                                            <h3 class="h6 mb-2">Banner de detalle</h3>
+                                            <label class="evento-upload-zone" for="inputBanner">
+                                                <span class="evento-upload-icon" aria-hidden="true">↑</span>
+                                                <strong id="textoBanner">Subir banner</strong>
+                                                <small>Imagen para la vista del evento</small>
+                                                <img id="previewBanner" class="evento-upload-preview" alt="" hidden>
+                                            </label>
+                                            <input type="file" id="inputBanner" name="banner"
+                                                   form="eventoForm"
+                                                   accept="image/png,image/jpeg" hidden>
+                                            <small class="evento-upload-estado" id="estadoBanner" hidden></small>
+                                        </div>
+                                    </section>
 
                                     <hr>
 

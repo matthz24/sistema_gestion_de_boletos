@@ -14,6 +14,9 @@
         <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.css}">
         <link rel="stylesheet" th:href="@{/css/catalogo.css}">
         <link rel="stylesheet" th:if="${titulo == 'Carrito | EvenTicket'}" th:href="@{/css/checkout.css}">
+        <link rel="stylesheet"
+              th:if="${titulo == 'Compra exitosa | EvenTicket' or titulo == 'Historial de compras | EvenTicket'}"
+              th:href="@{/css/compra.css}">
     </head>
 
     <header th:fragment="navPublica" class="cat-nav">

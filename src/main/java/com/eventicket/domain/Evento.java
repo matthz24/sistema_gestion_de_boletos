@@ -7,6 +7,8 @@ package com.eventicket.domain;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -67,11 +69,25 @@ public class Evento implements Serializable {
     @Column(name = "color_circulo", nullable = false, length = 9)
     private String colorCirculo = "#dc5c8c";
 
-    @Column(name = "imagen_url", length = 500)
+    @Column(name = "imagen_url", length = 1024)
     private String imagenUrl;
+    
+    @Column(name = "banner_url", length = 1024)     // NUEVO campo
+    private String bannerUrl;
 
     @Column(nullable = false)
     private boolean activo = true;
+
+    @Column(nullable = false)
+    private boolean cancelado = false;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estado_revision", nullable = false, length = 30,
+            columnDefinition = "varchar(30) NOT NULL DEFAULT 'NO_REQUIERE_APROBACION'")
+    private EstadoRevisionEvento estadoRevision = EstadoRevisionEvento.NO_REQUIERE_APROBACION;
+
+    @Column(name = "motivo_revision", length = 1000)
+    private String motivoRevision;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_categoria")
@@ -123,6 +139,97 @@ public class Evento implements Serializable {
                     .append(url).append("');background-size:cover;background-position:center;");
         }
         return estilo.toString();
+    }
+
+    public String getEstadoOrganizadorEtiqueta() {
+        if (activo) {
+            return "Publicado";
+        }
+        return switch (estadoRevision) {
+            case NO_REQUIERE_APROBACION -> "Borrador";
+            case PENDIENTE -> "Pendiente de aprobación";
+            case APROBADO -> "Aprobado";
+            case CAMBIO_PENDIENTE -> "Cambios en revisión";
+            case RECHAZADO -> "Rechazado";
+        };
+    }
+
+    public String getEstadoOrganizadorClase() {
+        if (activo) {
+            return "text-bg-success";
+        }
+        return switch (estadoRevision) {
+            case NO_REQUIERE_APROBACION -> "text-bg-secondary";
+            case PENDIENTE, CAMBIO_PENDIENTE -> "text-bg-warning";
+            case APROBADO -> "text-bg-info";
+            case RECHAZADO -> "text-bg-danger";
+        };
+    }
+
+    public String getEstadoOrganizadorFiltro() {
+        if (activo) {
+            return "publicado";
+        }
+        return switch (estadoRevision) {
+            case PENDIENTE, CAMBIO_PENDIENTE -> "pendiente";
+            case RECHAZADO -> "rechazado";
+            case NO_REQUIERE_APROBACION, APROBADO -> "borrador";
+        };
+    }
+
+    public boolean isPuedePublicarse() {
+        return !activo && (estadoRevision == EstadoRevisionEvento.NO_REQUIERE_APROBACION
+                || estadoRevision == EstadoRevisionEvento.APROBADO);
+    }
+
+    public boolean isRevisionRechazada() {
+        return estadoRevision == EstadoRevisionEvento.RECHAZADO;
+    }
+
+    public boolean isRevisionPendiente() {
+        return estadoRevision == EstadoRevisionEvento.PENDIENTE;
+    }
+
+    public boolean isRevisionAprobada() {
+        return estadoRevision == EstadoRevisionEvento.APROBADO;
+    }
+
+    public boolean isRevisionCambioPendiente() {
+        return estadoRevision == EstadoRevisionEvento.CAMBIO_PENDIENTE;
+    }
+
+    public String getEstadoRevisionEtiqueta() {
+        return switch (estadoRevision) {
+            case NO_REQUIERE_APROBACION -> "No requiere aprobación";
+            case PENDIENTE -> "Pendiente";
+            case APROBADO -> "Aprobado";
+            case CAMBIO_PENDIENTE -> "Requiere atención";
+            case RECHAZADO -> "Rechazado";
+        };
+    }
+
+    public String getEstadoRevisionClase() {
+        return switch (estadoRevision) {
+            case NO_REQUIERE_APROBACION -> "revision-neutral";
+            case PENDIENTE -> "revision-pendiente";
+            case APROBADO -> "revision-aprobado";
+            case CAMBIO_PENDIENTE -> "revision-atencion";
+            case RECHAZADO -> "revision-rechazado";
+        };
+    }
+
+    public String getDetalleRevision() {
+        return switch (estadoRevision) {
+            case PENDIENTE -> motivoRevision == null || motivoRevision.isBlank()
+                    ? "Esperando revisión del administrador." : motivoRevision;
+            case APROBADO -> activo
+                    ? "Publicado · venta activa." : "Aprobado y listo para publicar.";
+            case CAMBIO_PENDIENTE -> motivoRevision == null || motivoRevision.isBlank()
+                    ? "Cambios enviados para validación." : motivoRevision;
+            case RECHAZADO -> motivoRevision == null || motivoRevision.isBlank()
+                    ? "El administrador rechazó la solicitud." : "Motivo: " + motivoRevision;
+            case NO_REQUIERE_APROBACION -> "No requiere revisión administrativa.";
+        };
     }
 
     private String abreviatura() {

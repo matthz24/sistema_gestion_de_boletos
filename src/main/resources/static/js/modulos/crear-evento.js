@@ -22,6 +22,53 @@ document.addEventListener("DOMContentLoaded", function () {
     const ticketTemplate = document.getElementById("ticketRowTemplate");
     const ticketCount = document.getElementById("ticketCount");
 
+    // ---- Zonas de subida de imágenes (portada y banner) ----
+    function configurarZona(inputId, previewId, textoId, estadoId, nombreCampo) {
+        const input = document.getElementById(inputId);
+        if (!input) {
+            return;
+        }
+        const preview = document.getElementById(previewId);
+        const texto = document.getElementById(textoId);
+        const estado = document.getElementById(estadoId);
+
+        input.addEventListener("change", function () {
+            const archivo = input.files[0];
+            if (!archivo) {
+                return;
+            }
+
+            const tipoValido = ["image/png", "image/jpeg"].includes(archivo.type);
+            const tamanoValido = archivo.size <= 10 * 1024 * 1024;
+
+            if (!tipoValido || !tamanoValido) {
+                input.value = "";
+                estado.textContent = !tipoValido
+                        ? nombreCampo + ": solo se aceptan PNG o JPG."
+                        : nombreCampo + ": máximo10 MB.";
+                estado.classList.add("evento-upload-estado--error");
+                estado.hidden = false;
+                return;
+            }
+
+            const lector = new FileReader();
+            lector.onload = function (evento) {
+                preview.src = evento.target.result;
+                preview.hidden = false;
+                texto.textContent = "Cambiar imagen";
+                estado.textContent = archivo.name;
+                estado.classList.remove("evento-upload-estado--error");
+                estado.hidden = false;
+            };
+            lector.readAsDataURL(archivo);
+        });
+    }
+    configurarZona("inputPortada", "previewPortada", "textoPortada",
+            "estadoPortada", "La portada");
+    configurarZona("inputBanner", "previewBanner", "textoBanner",
+            "estadoBanner", "El banner");
+    // ---- fin zonas de imágenes ----
+    
     if (!form || !ticketRows || !addTicketButton || !ticketTemplate) {
         return;
     }

@@ -5,10 +5,12 @@
 package com.eventicket.repository;
 
 import com.eventicket.domain.Evento;
+import com.eventicket.domain.EstadoRevisionEvento;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,7 +27,21 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
 
     void deleteByOrganizadorIsNullAndTituloIn(Collection<String> titulos);
 
-    List<Evento> findByOrganizador_IdOrderByFechaHoraAsc(Long organizadorId);
+    @EntityGraph(attributePaths = "venue")
+    List<Evento> findByOrganizador_IdAndCanceladoFalseOrderByFechaHoraAsc(Long organizadorId);
+
+    @Query("""
+            SELECT DISTINCT e FROM Evento e
+            LEFT JOIN FETCH e.organizador
+            JOIN FETCH e.venue
+            JOIN FETCH e.categoria
+            LEFT JOIN FETCH e.tiposEntrada
+            WHERE e.cancelado = false
+              AND e.estadoRevision IN :estados
+            ORDER BY e.fechaHora DESC
+            """)
+    List<Evento> buscarParaRevision(
+            @Param("estados") Collection<EstadoRevisionEvento> estados);
 
     Optional<Evento> findByIdAndOrganizador_Id(Long id, Long organizadorId);
 

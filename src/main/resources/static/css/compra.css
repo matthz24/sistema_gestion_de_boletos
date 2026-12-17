@@ -1,0 +1,161 @@
+.compra-exitosa-page {
+    min-height: 100vh;
+    background: #f9fafd;
+    color: #1a1f33;
+}
+
+.compra-exitosa-page .cat-nav {
+    min-height: 78px;
+    border-bottom: 1px solid #e3e5f0;
+    background: #fff;
+}
+
+.compra-shell {
+    width: min(100% - 32px, 900px);
+    margin: 0 auto;
+    padding: 34px 0 64px;
+}
+
+.compra-mensaje-exito {
+    text-align: center;
+}
+
+.compra-icono-exito {
+    display: block;
+    margin: 0 auto 18px;
+}
+
+.compra-mensaje-exito h1 {
+    margin: 0;
+    color: #1a1f33;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.compra-mensaje-exito p {
+    margin: 8px 0 0;
+    color: #6b758c;
+    font-size: 13px;
+}
+
+.compra-resumen {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr .8fr;
+    gap: 20px;
+    margin: 34px 0 42px;
+    padding: 22px 30px;
+    border: 1px solid #e3e5f0;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.compra-resumen div { display: grid; gap: 8px; }
+.compra-resumen small { color: #6b758c; font-size: 10px; font-weight: 600; }
+.compra-resumen strong { color: #1a1f33; font-size: 14px; }
+
+.compra-boletos-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.compra-boletos-titulo h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.compra-boletos-titulo > span {
+    padding: 7px 14px;
+    border-radius: 14px;
+    background: #ededff;
+    color: #5c57e8;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.compra-boletos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.compra-boleto {
+    overflow: hidden;
+    border: 1px solid #e3e5f0;
+    border-radius: 18px;
+    background: #fff;
+}
+
+.compra-boleto > header {
+    padding: 19px 20px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.compra-boleto-header-oscuro { background: #1f264a; }
+.compra-boleto-header-violeta { background: #704dd9; }
+
+.compra-boleto-contenido {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 126px;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 20px;
+}
+
+.compra-boleto-info { min-width: 0; }
+.compra-boleto-info h3 { margin: 0; font-size: 15px; font-weight: 700; }
+.compra-boleto-info p { margin: 8px 0 30px; color: #6b758c; font-size: 11px; }
+.compra-boleto-info small { color: #6b758c; font-size: 10px; overflow-wrap: anywhere; }
+
+.compra-boleto-qr {
+    display: block;
+    width: 126px;
+    height: 126px;
+    border: 6px solid #fff;
+    border-radius: 6px;
+    image-rendering: pixelated;
+}
+
+.compra-boleto-nota {
+    grid-column: 1 / -1;
+    margin: 16px 0 0;
+    color: #6b758c;
+    font-size: 10px;
+}
+
+.compra-acciones { display: flex; justify-content: center; margin-top: 34px; }
+.compra-historial-btn {
+    min-width: 300px;
+    padding: 14px 24px;
+    border: 0;
+    border-radius: 12px;
+    background: #5c57e8;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+.compra-historial-btn:hover { background: #4d48d4; color: #fff; }
+
+.compra-historial-shell > h1 { color: #1a1f33; font-size: 30px; font-weight: 700; }
+.compra-historial-card { overflow: hidden; border: 1px solid #e3e5f0; border-radius: 14px; }
+.compra-historial-card thead th { background: #f5f7fc; color: #6b758c; font-size: 10px; }
+.compra-historial-vacio { padding: 42px 20px; text-align: center; }
+
+@media (max-width: 700px) {
+    .compra-resumen { grid-template-columns: 1fr; gap: 14px; padding: 20px; }
+    .compra-boletos-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 430px) {
+    .compra-shell { width: min(100% - 24px, 900px); padding-top: 24px; }
+    .compra-mensaje-exito h1 { font-size: 26px; }
+    .compra-boleto-contenido { grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; padding: 14px; }
+    .compra-boleto-qr { width: 96px; height: 96px; }
+    .compra-historial-btn { min-width: 0; width: 100%; }
+}

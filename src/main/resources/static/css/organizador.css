@@ -190,6 +190,343 @@ td:first-child small { margin-top: 3px; color: #8991a6; font-size: 8px; }
   .form-rechazo { padding: 22px; }
 
 }
+
+.estado-eventos-contenido h1 {
+    color: #1a1f33;
+    font-weight: 700;
+}
+
+.estado-eventos-resumen {
+    min-height: 102px;
+    padding: 16px;
+    border: 1px solid #e3e5f0;
+    border-radius: 14px;
+    color: #1a1f33;
+}
+
+.estado-eventos-resumen small {
+    color: #6b758c;
+}
+
+.estado-eventos-resumen strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 1.55rem;
+}
+
+.estado-eventos-resumen span {
+    color: #6b758c;
+    font-size: .75rem;
+}
+
+.estado-resumen-pendiente strong,
+.estado-resumen-atencion strong {
+    color: #b26e12;
+}
+
+.estado-resumen-aprobado strong {
+    color: #179663;
+}
+
+.estado-resumen-rechazado strong {
+    color: #c73847;
+}
+
+.estado-eventos-tabla-card {
+    overflow: hidden;
+    border: 1px solid #e3e5f0;
+    border-radius: 16px;
+}
+
+.estado-eventos-buscador {
+    max-width: 296px;
+    background-color: #f5f7fc;
+}
+
+.estado-eventos-tabla {
+    min-width: 850px;
+}
+
+.estado-eventos-tabla thead th {
+    padding: 14px 16px;
+    background: #f5f7fc;
+    color: #6b758c;
+    font-size: .68rem;
+    white-space: nowrap;
+}
+
+.estado-eventos-tabla tbody td {
+    padding: 18px 16px;
+    border-color: #e3e5f0;
+    font-size: .8rem;
+}
+
+.estado-eventos-detalle {
+    min-width: 230px;
+    color: #6b758c;
+    font-size: .76rem !important;
+}
+
+.estado-eventos-accion .btn {
+    min-width: 126px;
+}
+
+.estado-eventos-badge {
+    min-width: 105px;
+    padding: 8px 12px;
+}
+
+.estado-eventos-ok {
+    color: #087a50;
+    background: #e0f7eb;
+}
+
+.estado-eventos-pendiente,
+.estado-eventos-atencion {
+    color: #9b610d;
+    background: #fff5db;
+}
+
+.estado-eventos-rechazado {
+    color: #b52d3d;
+    background: #ffebed;
+}
+
+.estado-eventos-borrador {
+    color: #596174;
+    background: #edf0f5;
+}
+
+@media (max-width: 575.98px) {
+    .estado-eventos-buscador {
+        max-width: none;
+        width: 100%;
+    }
+}
+
+/* HU 18/19: solicitudes de eventos en administración */
+.solicitudes-eventos-content > div:first-child h1 {
+    color: #1a1f33;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.solicitudes-eventos-content > div:first-child p {
+    color: #6b758c !important;
+    font-size: 13px;
+}
+
+.solicitudes-eventos-resumen {
+    margin-bottom: 18px;
+}
+
+.resumen-eventos-card {
+    min-height: 102px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e3e5f0;
+    border-radius: 14px;
+}
+
+.resumen-eventos-icono {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.resumen-eventos-card > div:last-child {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    gap: 5px 10px;
+}
+
+.resumen-eventos-card small {
+    grid-column: 1 / -1;
+    color: #6b758c;
+    font-size: 10px;
+}
+
+.resumen-eventos-card strong {
+    color: #1a1f33;
+    font-size: 25px;
+    line-height: 1;
+}
+
+.resumen-eventos-card span {
+    color: #6b758c;
+    font-size: 10px;
+}
+
+.resumen-pendiente,
+.resumen-atencion {
+    color: #b26e12;
+    background: #fff5db;
+}
+
+.resumen-aprobado {
+    color: #179663;
+    background: #e0f7eb;
+}
+
+.resumen-rechazado {
+    color: #c73847;
+    background: #ffebed;
+}
+
+.solicitudes-eventos-tabla-card {
+    overflow: hidden;
+    border: 1px solid #e3e5f0;
+    border-radius: 16px;
+}
+
+.solicitudes-eventos-tabla-card .card-header {
+    min-height: 78px;
+    padding: 16px 23px;
+    border: 0;
+}
+
+.solicitudes-eventos-tabla-card .card-header h2 {
+    color: #1a1f33;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.solicitudes-eventos-tabla-card .card-header p {
+    font-size: 11px;
+}
+
+.solicitudes-eventos-busqueda {
+    width: min(296px, 100%);
+}
+
+.solicitudes-eventos-busqueda .input-group-text,
+.solicitudes-eventos-busqueda .form-control {
+    min-height: 38px;
+    border-color: #e3e5f0;
+    background: #f5f7fc;
+    color: #6b758c;
+    font-size: 11px;
+}
+
+.solicitudes-eventos-tabla {
+    min-width: 980px;
+    margin: 0;
+}
+
+.solicitudes-eventos-tabla thead th {
+    padding: 13px 14px;
+    border: 0;
+    background: #f5f7fc;
+    color: #6b758c;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.solicitudes-eventos-tabla tbody td {
+    padding: 14px;
+    border-bottom-color: #e3e5f0;
+    color: #6b758c;
+    font-size: 10px;
+    vertical-align: middle;
+}
+
+.solicitudes-eventos-tabla tbody td:first-child {
+    min-width: 150px;
+    color: #1a1f33;
+    font-weight: 700;
+}
+
+.solicitudes-eventos-tabla tbody td:nth-child(5) {
+    min-width: 175px;
+}
+
+.solicitudes-eventos-estado {
+    min-width: 110px;
+    padding: 7px 12px;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.solicitudes-eventos-estado.revision-pendiente,
+.solicitudes-eventos-estado.revision-atencion {
+    color: #b26e12;
+    background: #fff5db;
+}
+
+.solicitudes-eventos-estado.revision-aprobado {
+    color: #179663;
+    background: #e0f7eb;
+}
+
+.solicitudes-eventos-estado.revision-rechazado {
+    color: #c73847;
+    background: #ffebed;
+}
+
+.solicitudes-eventos-estado.revision-neutral {
+    color: #6b758c;
+    background: #edf0f6;
+}
+
+.solicitudes-eventos-detalle {
+    max-width: 235px;
+}
+
+.solicitudes-eventos-acciones .btn {
+    margin: 2px 1px;
+    font-size: 9px;
+}
+
+.solicitudes-eventos-tabla-card .card-footer {
+    min-height: 48px;
+    padding: 14px 23px;
+    border: 0;
+    color: #6b758c;
+    font-size: 10px;
+}
+
+.solicitudes-eventos-tabla-card .card-footer a {
+    color: #5c57e8;
+    font-weight: 600;
+}
+
+.solicitudes-eventos-content .modal-body dl dt {
+    color: #6b758c;
+    font-size: 12px;
+}
+
+.solicitudes-eventos-content .modal-body dl dd,
+.solicitudes-eventos-content .modal-body p {
+    color: #1a1f33;
+    font-size: 13px;
+}
+
+@media (max-width: 650px) {
+    .solicitudes-eventos-content {
+        padding: 22px 12px;
+    }
+
+    .solicitudes-eventos-content > div:first-child h1 {
+        font-size: 25px;
+    }
+
+    .solicitudes-eventos-tabla-card .card-header {
+        align-items: stretch !important;
+    }
+
+    .solicitudes-eventos-busqueda {
+        width: 100%;
+    }
+}
 /* Compatibilidad con Bootstrap */
 body {
   font-family: Inter, "Segoe UI", Arial, sans-serif;
@@ -461,4 +798,175 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; }
     border-color: #dce1ec;
     color: #5c52e8;
     font-weight: 600;
+}
+
+.evento-imagenes {
+    display: grid;
+    gap: 20px;
+}
+
+.evento-imagenes h3 {
+    color: #1a1f33;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.evento-upload-zone {
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px dashed #d9d4ff;
+    border-radius: 12px;
+    background: #f0edff;
+    color: #5c57e8;
+    text-align: center;
+}
+
+.evento-upload-zone strong {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.evento-upload-zone small {
+    color: #7772ad;
+    font-size: 10px;
+}
+
+.evento-upload-icon {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e4dfff;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.evento-upload-zone { cursor: pointer; transition: border-color .15s, background .15s; }
+.evento-upload-zone:hover { border-color: #5c57e8; background: #e9e5ff; }
+
+.evento-upload-preview {
+    max-width: 100%;
+    max-height: 140px;
+    margin-top: 8px;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(26, 31, 51, .15);
+}
+
+.evento-upload-estado {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: #7772ad;
+    word-break: break-all;
+}
+.evento-upload-estado--error { color: #c0392b; font-weight: 600; }
+
+/* HU 16: lista de eventos del organizador */
+.mis-eventos-content > div:first-child h1 {
+    color: #1a1f33;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.mis-eventos-content > div:first-child p {
+    color: #6b758c !important;
+    font-size: 13px;
+}
+
+.mis-eventos-filtros,
+.mis-eventos-tabla-card {
+    border: 1px solid #e3e5f0;
+    border-radius: 14px;
+}
+
+.mis-eventos-filtros .form-select,
+.mis-eventos-filtros .form-control {
+    min-height: 44px;
+    border-color: #e3e5f0;
+    border-radius: 10px;
+    background-color: #f7fafc;
+    color: #1a1f33;
+    font-size: 12px;
+}
+
+.mis-eventos-tabla-card {
+    overflow: hidden;
+}
+
+.mis-eventos-tabla-card .card-header {
+    min-height: 66px;
+    padding: 18px 24px;
+    border-bottom: 0;
+}
+
+.mis-eventos-tabla-card .card-header h2 {
+    color: #1a1f33;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.mis-eventos-tabla {
+    min-width: 820px;
+    color: #1a1f33;
+}
+
+.mis-eventos-tabla thead th {
+    padding: 14px 16px;
+    border-bottom: 1px solid #e3e5f0;
+    background: #f5f7fc;
+    color: #6b758c;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.mis-eventos-tabla tbody td {
+    height: 58px;
+    padding: 13px 16px;
+    border-bottom-color: #e3e5f0;
+    color: #6b758c;
+    font-size: 12px;
+}
+
+.mis-eventos-tabla tbody td:first-child {
+    color: #1a1f33;
+}
+
+.mis-eventos-tabla .btn-link {
+    color: #5c57e8;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.mis-eventos-tabla .btn-link:hover {
+    text-decoration: underline;
+}
+
+.mis-eventos-tabla .btn-link.text-danger {
+    color: #5c57e8 !important;
+}
+
+.mis-eventos-tabla-card .card-footer {
+    min-height: 48px;
+    padding: 14px 24px;
+    border-top: 0;
+    color: #80889b !important;
+    font-size: 10px !important;
+}
+
+@media (max-width: 650px) {
+    .mis-eventos-content > div:first-child h1 {
+        font-size: 26px;
+    }
+
+    .mis-eventos-tabla-card .card-header {
+        align-items: flex-start !important;
+        gap: 10px;
+        padding: 16px;
+    }
 }

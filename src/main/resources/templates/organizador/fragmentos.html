@@ -86,7 +86,10 @@
                    th:href="@{/organizador/eventos/mis-eventos}">
                     <span>○</span> Mis eventos
                 </a>
-                <span class="nav-inactivo"><span>○</span> Estado de eventos</span>
+                <a th:classappend="${menuActivo == 'estado-eventos'} ? ' activo' : ''"
+                   th:href="@{/organizador/eventos/estado}">
+                    <span>○</span> Estado de eventos
+                </a>
                 <a th:classappend="${menuActivo == 'crear-evento'} ? ' activo' : ''"
                    th:href="@{/organizador/eventos/nuevo}">
                     <span>○</span> Crear evento
@@ -115,7 +118,10 @@
                    th:href="@{/admin/venues}">
                     <span>○</span> Venues
                 </a>
-                <span class="nav-inactivo"><span>○</span> Eventos</span>
+                <a th:classappend="${menuActivo == 'eventos'} ? ' activo' : ''"
+                   th:href="@{/admin/eventos/solicitudes}">
+                    <span>○</span> Eventos
+                </a>
                 <span class="nav-inactivo"><span>○</span> Usuarios</span>
                 <span class="nav-inactivo"><span>○</span> Reportes</span>
                 <span class="nav-inactivo"><span>○</span> Configuración</span>

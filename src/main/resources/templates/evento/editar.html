@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Editar evento | EvenTicket')}"></head>
+<body>
+<div class="admin-layout evento-layout">
+    <aside th:replace="~{organizador/fragmentos :: menuOrganizador}"></aside>
+
+    <main class="admin-main">
+        <header class="barra-superior">
+            <span>Mis eventos</span>
+            <a class="ms-auto" th:href="@{/eventos}">Vista previa del sistema</a>
+        </header>
+
+        <div class="admin-contenido evento-content">
+            <h1 class="h2 mb-2">Editar evento</h1>
+            <p class="text-secondary mb-4">Actualiza los datos generales del evento.</p>
+
+            <div th:replace="~{general/fragmentos :: mostrarMensajes}"></div>
+
+            <section class="card evento-form-card">
+                <div class="card-body p-4 p-lg-5">
+                    <form th:action="@{/organizador/eventos/{id}/editar(id=${eventoId})}"
+                          th:object="${eventoForm}" method="post" enctype="multipart/form-data">
+                        <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
+                            <p class="mb-0" th:each="err : ${#fields.globalErrors()}" th:text="${err}">
+                                No se pudo actualizar el evento.
+                            </p>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="titulo" class="form-label">Nombre del evento</label>
+                            <input id="titulo" class="form-control" th:field="*{titulo}"
+                                   maxlength="150" required
+                                   th:classappend="${#fields.hasErrors('titulo')} ? ' is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('titulo')}"
+                                 th:errors="*{titulo}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción</label>
+                            <textarea id="descripcion" class="form-control" rows="4"
+                                      th:field="*{descripcion}" maxlength="2000" required
+                                      th:classappend="${#fields.hasErrors('descripcion')} ? ' is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('descripcion')}"
+                                 th:errors="*{descripcion}"></div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label for="fecha" class="form-label">Fecha</label>
+                                <input id="fecha" class="form-control" type="date"
+                                       th:field="*{fecha}" required
+                                       th:classappend="${#fields.hasErrors('fecha')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('fecha')}"
+                                     th:errors="*{fecha}"></div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label for="hora" class="form-label">Hora</label>
+                                <input id="hora" class="form-control" type="time"
+                                       th:field="*{hora}" required
+                                       th:classappend="${#fields.hasErrors('hora')} ? ' is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('hora')}"
+                                     th:errors="*{hora}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="venueId" class="form-label">Venue / recinto</label>
+                            <select id="venueId" class="form-select" th:field="*{venueId}" required
+                                    th:classappend="${#fields.hasErrors('venueId')} ? ' is-invalid'">
+                                <option value="">Selecciona un venue</option>
+                                <option th:each="venue : ${venues}" th:value="${venue.id}"
+                                        th:text="${venue.nombreCompleto}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('venueId')}"
+                                 th:errors="*{venueId}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="categoriaId" class="form-label">Categoría</label>
+                            <select id="categoriaId" class="form-select" th:field="*{categoriaId}" required
+                                    th:classappend="${#fields.hasErrors('categoriaId')} ? ' is-invalid'">
+                                <option value="">Selecciona una categoría</option>
+                                <option th:each="categoria : ${categorias}" th:value="${categoria.id}"
+                                        th:text="${categoria.nombre}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('categoriaId')}"
+                                 th:errors="*{categoriaId}"></div>
+                        </div>
+
+                        <section class="evento-imagenes mb-4" aria-label="Imágenes del evento">
+                            <div>
+                                <h2 class="h6 mb-2">Portada del evento</h2>
+                                <label class="evento-upload-zone" for="inputPortada">
+                                    <span class="evento-upload-icon" aria-hidden="true">↑</span>
+                                    <strong id="textoPortada"
+                                            th:text="${imagenes.portadaUrl != null} ? 'Cambiar portada' : 'Subir portada'">
+                                        Subir portada
+                                    </strong>
+                                    <small>PNG o JPG · máx. 10 MB. Si no eliges otra, se conserva la actual.</small>
+                                    <img id="previewPortada" class="evento-upload-preview" alt="Vista previa de la portada"
+                                         th:src="${imagenes.portadaUrl}"
+                                         th:hidden="${imagenes.portadaUrl == null or #strings.isEmpty(imagenes.portadaUrl)}">
+                                </label>
+                                <input type="file" id="inputPortada" name="portada"
+                                       accept="image/png,image/jpeg" hidden>
+                                <small class="evento-upload-estado" id="estadoPortada" hidden></small>
+                            </div>
+
+                            <div>
+                                <h2 class="h6 mb-2">Banner de detalle</h2>
+                                <label class="evento-upload-zone" for="inputBanner">
+                                    <span class="evento-upload-icon" aria-hidden="true">↑</span>
+                                    <strong id="textoBanner"
+                                            th:text="${imagenes.bannerUrl != null} ? 'Cambiar banner' : 'Subir banner'">
+                                        Subir banner
+                                    </strong>
+                                    <small>PNG o JPG · máx. 10 MB. Si no eliges otro, se conserva el actual.</small>
+                                    <img id="previewBanner" class="evento-upload-preview" alt="Vista previa del banner"
+                                         th:src="${imagenes.bannerUrl}"
+                                         th:hidden="${imagenes.bannerUrl == null or #strings.isEmpty(imagenes.bannerUrl)}">
+                                </label>
+                                <input type="file" id="inputBanner" name="banner"
+                                       accept="image/png,image/jpeg" hidden>
+                                <small class="evento-upload-estado" id="estadoBanner" hidden></small>
+                            </div>
+                        </section>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-primary" type="submit">Guardar cambios</button>
+                            <a class="btn btn-outline-secondary"
+                               th:href="@{/organizador/eventos/mis-eventos}">Volver</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/modulos/crear-evento.js}" defer></script>
+</body>
+</html>

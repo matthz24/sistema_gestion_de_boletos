@@ -1,88 +1,134 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-    <head th:replace="~{general/fragmentos :: head('Mis eventos | EvenTicket')}"></head>
-    <body>
-        <div class="admin-layout">
-            <aside th:replace="~{organizador/fragmentos :: menuOrganizador}"></aside>
+<head th:replace="~{general/fragmentos :: head('Mis eventos | EvenTicket')}"></head>
+<body>
+<div class="admin-layout evento-layout">
+    <aside th:replace="~{organizador/fragmentos :: menuOrganizador}"></aside>
 
-            <main class="admin-main">
-                <header class="barra-superior">
-                    <span>Mis eventos</span>
-                    <a class="ms-auto" th:href="@{/eventos}">Vista previa del sistema</a>
-                </header>
+    <main class="admin-main">
+        <header class="barra-superior">
+            <span>Mis eventos</span>
+            <a class="ms-auto" th:href="@{/eventos}">Vista previa del sistema</a>
+        </header>
 
-                <div class="admin-contenido">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-                        <div>
-                            <h1 class="h2 mb-2">Mis eventos</h1>
-                            <p class="text-secondary mb-0">
-                                Revisa tus borradores y publica los eventos listos para la venta.
-                            </p>
-                        </div>
-                        <a class="btn btn-primary" th:href="@{/organizador/eventos/nuevo}">
-                            Crear evento
-                        </a>
-                    </div>
-
-                    <div th:replace="~{general/fragmentos :: mostrarMensajes}"></div>
-
-                    <section class="card">
-                        <div class="card-body">
-                            <div th:if="${#lists.isEmpty(eventos)}" class="text-center py-5">
-                                <h2 class="h5">Aún no tienes eventos</h2>
-                                <p class="text-secondary">Cuando crees un evento, aparecerá en esta lista.</p>
-                                <a class="btn btn-primary" th:href="@{/organizador/eventos/nuevo}">
-                                    Crear mi primer evento
-                                </a>
-                            </div>
-
-                            <div class="table-responsive" th:unless="${#lists.isEmpty(eventos)}">
-                                <table class="table align-middle mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Evento</th>
-                                            <th>Fecha</th>
-                                            <th>Estado</th>
-                                            <th>Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="evento : ${eventos}">
-                                            <td>
-                                                <strong th:text="${evento.titulo}">Nombre del evento</strong>
-                                            </td>
-                                            <td th:text="${#temporals.format(evento.fechaHora, 'dd/MM/yyyy HH:mm')}">
-                                                01/01/2027 19:00
-                                            </td>
-                                            <td>
-                                                <span class="badge"
-                                                      th:classappend="${evento.activo} ? ' text-bg-success' : ' text-bg-secondary'"
-                                                      th:text="${evento.activo} ? 'Publicado' : 'Borrador'">
-                                                    Borrador
-                                                </span>
-                                            </td>
-                                            <td class="d-flex flex-wrap gap-2">
-                                                <form th:if="${!evento.activo}"
-                                                      th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}"
-                                                      method="post">
-                                                    <button class="btn btn-sm btn-primary" type="submit">
-                                                        Publicar
-                                                    </button>
-                                                </form>
-                                                <a th:if="${evento.activo}"
-                                                   class="btn btn-sm btn-outline-primary"
-                                                   th:href="@{/eventos/{id}(id=${evento.id})}">
-                                                    Ver evento
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </section>
+        <div class="admin-contenido evento-content mis-eventos-content">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h1 class="h2 mb-2">Mis eventos</h1>
+                    <p class="text-secondary mb-0">
+                        Administra los detalles, publica cambios o cancela un evento.
+                    </p>
                 </div>
-            </main>
+                <a class="btn btn-primary" th:href="@{/organizador/eventos/nuevo}">
+                    + Crear evento
+                </a>
+            </div>
+
+            <div th:replace="~{general/fragmentos :: mostrarMensajes}"></div>
+
+            <section class="card mis-eventos-filtros mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-12 col-md-3">
+                            <select id="filtroEstado" class="form-select" aria-label="Filtrar por estado">
+                                <option value="">Todos los eventos</option>
+                                <option value="publicado">Publicados</option>
+                                <option value="pendiente">Pendientes de aprobación</option>
+                                <option value="borrador">Borradores</option>
+                                <option value="rechazado">Rechazados</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <select id="filtroFecha" class="form-select" aria-label="Filtrar por fecha">
+                                <option value="">Cualquier fecha</option>
+                                <option value="proximos">Próximos 30 días</option>
+                                <option value="pasados">Eventos pasados</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <input id="buscarEvento" class="form-control" type="search"
+                                   placeholder="Buscar por nombre" aria-label="Buscar evento por nombre">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card mis-eventos-tabla-card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Mis eventos y solicitudes</h2>
+                    <span id="contadorEventos" class="badge rounded-pill text-bg-primary"
+                          th:text="|${#lists.size(eventos)} EVENTOS|">0 EVENTOS</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 mis-eventos-tabla">
+                        <thead class="table-light">
+                            <tr>
+                                <th>EVENTO</th>
+                                <th>FECHA</th>
+                                <th>BOLETOS VENDIDOS</th>
+                                <th>ESTADO</th>
+                                <th>ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaEventos">
+                            <tr th:each="evento : ${eventos}"
+                                th:attr="data-estado=${evento.estadoOrganizadorFiltro}, data-fecha=${#temporals.format(evento.fechaHora, 'yyyy-MM-dd')}">
+                                <td>
+                                    <strong th:text="${evento.titulo}">Evento</strong>
+                                    <small class="d-block text-danger" th:if="${evento.revisionRechazada}"
+                                           th:text="|Motivo: ${evento.motivoRevision}|"></small>
+                                </td>
+                                <td th:text="${#temporals.format(evento.fechaHora, 'dd MMM · HH:mm')}">
+                                    12 oct · 19:00
+                                </td>
+                                <td aria-label="Ventas no disponibles">—</td>
+                                <td>
+                                    <span class="badge rounded-pill"
+                                          th:classappend="${evento.estadoOrganizadorClase}"
+                                          th:text="${evento.estadoOrganizadorEtiqueta}">
+                                        Borrador
+                                    </span>
+                                </td>
+                                <td class="text-nowrap">
+                                    <form th:if="${evento.puedePublicarse}" class="d-inline"
+                                          th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}"
+                                          method="post">
+                                        <button class="btn btn-link btn-sm" type="submit">
+                                            Publicar
+                                        </button>
+                                    </form>
+                                    <a class="btn btn-link btn-sm"
+                                       th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}">
+                                        Editar
+                                    </a>
+                                    <form class="d-inline"
+                                          th:action="@{/organizador/eventos/{id}/cancelar(id=${evento.id})}"
+                                          method="post"
+                                          onsubmit="return confirm('¿Cancelar este evento? Dejará de aparecer en el catálogo.');">
+                                        <button class="btn btn-link btn-sm text-danger" type="submit">
+                                            Cancelar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(eventos)}">
+                                <td colspan="5" class="text-center text-secondary py-5">
+                                    Aún no tienes eventos. Cuando crees uno, aparecerá aquí.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer bg-white text-secondary small">
+                    Los cambios en eventos publicados se reflejarán en la página de venta.
+                </div>
+            </section>
         </div>
-    </body>
+    </main>
+</div>
+
+<script th:src="@{/js/modulos/organizador.js}" defer></script>
+</body>
 </html>

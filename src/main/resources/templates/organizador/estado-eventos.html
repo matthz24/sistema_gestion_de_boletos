@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Estado de mis eventos | EvenTicket')}"></head>
+<body>
+<div class="admin-layout evento-layout estado-eventos-layout">
+    <aside th:replace="~{organizador/fragmentos :: menuOrganizador}"></aside>
+
+    <main class="admin-main">
+        <header class="barra-superior">
+            <span>Estado de mis eventos</span>
+            <a th:href="@{/eventos}">Vista previa del sistema</a>
+        </header>
+
+        <div class="admin-contenido estado-eventos-contenido">
+            <div class="mb-4">
+                <h1 class="h2 mb-2">Estado de mis eventos</h1>
+                <p class="text-secondary mb-0">
+                    Consulta la revisión y los cambios necesarios para publicar tus eventos.
+                </p>
+            </div>
+
+            <div th:replace="~{general/fragmentos :: mostrarMensajes}"></div>
+
+            <section class="row row-cols-1 row-cols-sm-2 row-cols-xxl-4 g-3 mb-4">
+                <div class="col">
+                    <article class="card estado-eventos-resumen estado-resumen-pendiente h-100">
+                        <small>Pendientes de aprobación</small>
+                        <strong th:text="${pendientesCount}">0</strong>
+                        <span>eventos</span>
+                    </article>
+                </div>
+                <div class="col">
+                    <article class="card estado-eventos-resumen estado-resumen-aprobado h-100">
+                        <small>Aprobados</small>
+                        <strong th:text="${aprobadosCount}">0</strong>
+                        <span>eventos</span>
+                    </article>
+                </div>
+                <div class="col">
+                    <article class="card estado-eventos-resumen estado-resumen-atencion h-100">
+                        <small>Requieren atención</small>
+                        <strong th:text="${cambiosCount}">0</strong>
+                        <span>eventos</span>
+                    </article>
+                </div>
+                <div class="col">
+                    <article class="card estado-eventos-resumen estado-resumen-rechazado h-100">
+                        <small>Rechazados</small>
+                        <strong th:text="${rechazadosCount}">0</strong>
+                        <span>eventos</span>
+                    </article>
+                </div>
+            </section>
+
+            <section class="card estado-eventos-tabla-card">
+                <div class="card-header bg-white d-flex flex-wrap justify-content-between
+                            align-items-center gap-3">
+                    <div>
+                        <h2 class="h5 mb-1">Mis solicitudes y eventos</h2>
+                        <p class="text-secondary small mb-0">
+                            Consulta el resultado de la revisión y el siguiente paso para cada evento.
+                        </p>
+                    </div>
+                    <input id="buscarEstadoEvento"
+                           class="form-control estado-eventos-buscador"
+                           type="search"
+                           placeholder="Buscar por nombre"
+                           aria-label="Buscar evento por nombre">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 estado-eventos-tabla">
+                        <thead>
+                        <tr>
+                            <th>EVENTO</th>
+                            <th>FECHA</th>
+                            <th>ESTADO</th>
+                            <th>REVISIÓN / CAMBIO NECESARIO</th>
+                            <th>SIGUIENTE PASO</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tablaEstadoEventos">
+                        <tr th:each="evento : ${eventos}" data-evento-estado>
+                            <td>
+                                <strong th:text="${evento.titulo}">Nombre del evento</strong>
+                                <small class="d-block text-secondary"
+                                       th:text="${evento.venue.nombreCompleto}">Recinto</small>
+                            </td>
+                            <td th:text="${#temporals.format(evento.fechaHora, 'dd MMM · HH:mm')}">
+                                22 oct · 19:00
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill estado-eventos-badge"
+                                      th:classappend="${evento.activo or evento.revisionAprobada
+                                          ? ' estado-eventos-ok'
+                                          : evento.revisionPendiente
+                                              ? ' estado-eventos-pendiente'
+                                              : evento.revisionCambioPendiente
+                                                  ? ' estado-eventos-atencion'
+                                                  : evento.revisionRechazada
+                                                      ? ' estado-eventos-rechazado'
+                                                      : ' estado-eventos-borrador'}"
+                                      th:text="${evento.revisionAprobada ? 'Aprobado'
+                                          : evento.activo ? 'Publicado'
+                                          : evento.revisionPendiente ? 'Pendiente'
+                                          : evento.revisionCambioPendiente ? 'Requiere atención'
+                                          : evento.revisionRechazada ? 'Rechazado'
+                                          : 'Borrador'}">
+                                    Pendiente
+                                </span>
+                            </td>
+                            <td class="estado-eventos-detalle">
+                                <span th:if="${evento.activo}">Publicado y disponible para venta.</span>
+                                <span th:if="${!evento.activo and evento.revisionPendiente}">
+                                    Solicitud enviada · en revisión del administrador.
+                                </span>
+                                <span th:if="${!evento.activo and evento.revisionAprobada}">
+                                    Aprobado · listo para publicar.
+                                </span>
+                                <span th:if="${!evento.activo and evento.revisionCambioPendiente}">
+                                    Cambios enviados · en revisión del administrador.
+                                </span>
+                                <span th:if="${!evento.activo and evento.revisionRechazada}"
+                                      th:text="|Motivo: ${evento.motivoRevision}|">
+                                    Motivo del rechazo
+                                </span>
+                                <span th:if="${!evento.activo
+                                          and evento.estadoOrganizadorEtiqueta == 'Borrador'}">
+                                    Borrador · completa los datos y publícalo.
+                                </span>
+                            </td>
+                            <td class="estado-eventos-accion">
+                                <a th:if="${evento.activo}"
+                                   class="btn btn-sm btn-success"
+                                   th:href="@{/eventos/{id}(id=${evento.id})}">Ver evento</a>
+
+                                <form th:if="${evento.puedePublicarse}"
+                                      th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}"
+                                      method="post">
+                                    <button class="btn btn-sm btn-primary" type="submit">
+                                        Publicar evento
+                                    </button>
+                                </form>
+
+                                <a th:if="${evento.revisionRechazada
+                                          or evento.revisionCambioPendiente
+                                          or evento.estadoOrganizadorEtiqueta == 'Borrador'}"
+                                   class="btn btn-sm btn-outline-primary mt-1"
+                                   th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}">
+                                    Editar evento
+                                </a>
+
+                                <span th:if="${evento.revisionPendiente}"
+                                      class="text-secondary small">Esperando revisión</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(eventos)}">
+                            <td colspan="5" class="text-center text-secondary py-5">
+                                Aún no tienes eventos registrados.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer bg-white text-secondary small">
+                    <span id="conteoEstadoEventos"
+                          th:text="|Mostrando ${#lists.size(eventos)} eventos|">
+                        Mostrando 0 eventos
+                    </span>
+                    <a class="float-end" th:href="@{/organizador/eventos/mis-eventos}">
+                        Administrar mis eventos →
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/modulos/estado-eventos.js}" defer></script>
+</body>
+</html>

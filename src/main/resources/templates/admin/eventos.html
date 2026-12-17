@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Solicitudes de eventos | EvenTicket')}"></head>
+<body>
+<div class="admin-layout venues-admin-layout solicitudes-eventos-layout">
+    <aside th:replace="~{organizador/fragmentos :: menuAdmin}"></aside>
+
+    <main class="admin-main">
+        <header class="barra-superior">
+            <span>Eventos</span>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <a th:href="@{/eventos}">Vista previa del sistema</a>
+                <span class="avatar">M</span>
+                <span>Administrador</span>
+            </div>
+        </header>
+
+        <div class="admin-contenido venues-admin-content solicitudes-eventos-content">
+            <div class="mb-4">
+                <h1 class="h2 mb-2">Solicitudes de eventos</h1>
+                <p class="text-secondary mb-0">
+                    Revisa las solicitudes de publicación y consulta el estado de cada evento.
+                </p>
+            </div>
+
+            <div class="alert alert-success alert-dismissible fade show" role="status" th:if="${aviso}">
+                <span th:text="${aviso}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${error}">
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+
+            <section class="row row-cols-1 row-cols-sm-2 row-cols-xxl-4 g-3 solicitudes-eventos-resumen">
+                <div class="col">
+                    <article class="card resumen-eventos-card">
+                        <div class="resumen-eventos-icono resumen-pendiente">•</div>
+                        <div><small>Pendientes de aprobación</small><strong th:text="${pendientesCount}">0</strong><span>eventos</span></div>
+                    </article>
+                </div>
+                <div class="col">
+                    <article class="card resumen-eventos-card">
+                        <div class="resumen-eventos-icono resumen-aprobado">✓</div>
+                        <div><small>Aprobados</small><strong th:text="${aprobadosCount}">0</strong><span>eventos</span></div>
+                    </article>
+                </div>
+                <div class="col">
+                    <article class="card resumen-eventos-card">
+                        <div class="resumen-eventos-icono resumen-atencion">↗</div>
+                        <div><small>Requieren atención</small><strong th:text="${cambiosCount}">0</strong><span>eventos</span></div>
+                    </article>
+                </div>
+                <div class="col">
+                    <article class="card resumen-eventos-card">
+                        <div class="resumen-eventos-icono resumen-rechazado">!</div>
+                        <div><small>Rechazados</small><strong th:text="${rechazadosCount}">0</strong><span>eventos</span></div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="card solicitudes-eventos-tabla-card">
+                <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h2 class="h5 mb-1">Lista de eventos</h2>
+                        <p class="text-secondary small mb-0">
+                            Pendientes, aprobados, con atención requerida y rechazados.
+                        </p>
+                    </div>
+                    <div class="input-group solicitudes-eventos-busqueda">
+                        <span class="input-group-text" aria-hidden="true">⌕</span>
+                        <input id="buscarSolicitudEvento" class="form-control" type="search"
+                               placeholder="Buscar evento u organizador"
+                               aria-label="Buscar evento u organizador">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 solicitudes-eventos-tabla">
+                        <thead>
+                            <tr>
+                                <th>EVENTO</th>
+                                <th>ORGANIZADOR</th>
+                                <th>FECHA</th>
+                                <th>ESTADO</th>
+                                <th>DETALLE / CAMBIO REQUERIDO</th>
+                                <th>ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaSolicitudesEventos">
+                            <tr th:each="evento : ${eventos}" data-solicitud-evento>
+                                <td><strong th:text="${evento.titulo}">Evento</strong></td>
+                                <td th:text="${evento.organizador != null ? evento.organizador.nombreCompleto : '—'}">
+                                    Organizador
+                                </td>
+                                <td th:text="${#temporals.format(evento.fechaHora, 'dd MMM · HH:mm')}">
+                                    12 oct · 19:00
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill solicitudes-eventos-estado"
+                                          th:classappend="${evento.estadoRevisionClase}"
+                                          th:text="${evento.estadoRevisionEtiqueta}">Pendiente</span>
+                                </td>
+                                <td class="solicitudes-eventos-detalle" th:text="${evento.detalleRevision}">
+                                    Esperando revisión del administrador.
+                                </td>
+                                <td class="text-nowrap solicitudes-eventos-acciones">
+                                    <th:block th:if="${evento.revisionPendiente or evento.revisionCambioPendiente}">
+                                        <button class="btn btn-sm btn-primary"
+                                                type="button" data-bs-toggle="modal"
+                                                th:attr="data-bs-target='#detalleEvento-' + ${evento.id}">
+                                            <span th:if="${evento.revisionCambioPendiente}">Validar cambio</span>
+                                            <span th:unless="${evento.revisionCambioPendiente}">Validar</span>
+                                        </button>
+                                        <form class="d-inline"
+                                              th:action="@{/admin/eventos/{id}/aprobar(id=${evento.id})}"
+                                              method="post">
+                                            <button class="btn btn-sm btn-success" type="submit">Aprobar</button>
+                                        </form>
+                                        <button class="btn btn-sm btn-danger"
+                                                type="button" data-bs-toggle="modal"
+                                                th:attr="data-bs-target='#rechazoEvento-' + ${evento.id}">
+                                            Rechazar
+                                        </button>
+                                    </th:block>
+
+                                    <a th:if="${evento.revisionAprobada and evento.activo}"
+                                       class="btn btn-sm btn-link"
+                                       th:href="@{/eventos/{id}(id=${evento.id})}">
+                                        Ver evento →
+                                    </a>
+                                    <span th:if="${evento.revisionAprobada and !evento.activo}"
+                                          class="text-secondary small">Listo para publicar</span>
+
+                                    <button th:if="${evento.revisionRechazada}"
+                                            class="btn btn-sm btn-outline-danger"
+                                            type="button" data-bs-toggle="modal"
+                                            th:attr="data-bs-target='#motivoEvento-' + ${evento.id}">
+                                        Ver motivo
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(eventos)}">
+                                <td colspan="6" class="text-center text-secondary py-5">
+                                    Aún no hay solicitudes de eventos para revisar.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                    <span id="conteoSolicitudesEventos"
+                          th:text="|Mostrando ${#lists.size(eventos)} eventos|">Mostrando 0 eventos</span>
+                    <a th:href="@{/admin/eventos/solicitudes}">Ver todos →</a>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<th:block th:each="evento : ${eventos}">
+    <div class="modal fade" th:if="${evento.revisionPendiente or evento.revisionCambioPendiente}"
+         th:id="|detalleEvento-${evento.id}|" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title h5" th:text="${evento.titulo}">Evento</h2>
+                        <small class="text-secondary"
+                               th:text="${evento.organizador != null ? evento.organizador.nombreCompleto : 'Organizador no disponible'}"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <dl class="row mb-3">
+                        <dt class="col-sm-3">Fecha</dt>
+                        <dd class="col-sm-9" th:text="${#temporals.format(evento.fechaHora, 'dd/MM/yyyy HH:mm')}"></dd>
+                        <dt class="col-sm-3">Venue</dt>
+                        <dd class="col-sm-9" th:text="${evento.venue.nombreCompleto}"></dd>
+                        <dt class="col-sm-3">Capacidad</dt>
+                        <dd class="col-sm-9" th:text="${evento.venue.capacidad}"></dd>
+                        <dt class="col-sm-3">Categoría</dt>
+                        <dd class="col-sm-9" th:text="${evento.categoria.nombre}"></dd>
+                    </dl>
+                    <h3 class="h6">Descripción</h3>
+                    <p class="text-secondary" th:text="${evento.descripcion}"></p>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6" th:if="${evento.imagenUrl != null}">
+                            <small class="d-block mb-1 text-secondary">Portada</small>
+                            <img class="img-fluid rounded" th:src="${evento.imagenUrl}" th:alt="|Portada de ${evento.titulo}|">
+                        </div>
+                        <div class="col-md-6" th:if="${evento.bannerUrl != null}">
+                            <small class="d-block mb-1 text-secondary">Banner</small>
+                            <img class="img-fluid rounded" th:src="${evento.bannerUrl}" th:alt="|Banner de ${evento.titulo}|">
+                        </div>
+                    </div>
+
+                    <h3 class="h6">Categorías de boletos</h3>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between gap-3"
+                            th:each="tipo : ${evento.tiposEntrada}">
+                            <span th:text="${tipo.nombre}">General</span>
+                            <span class="text-nowrap"
+                                  th:text="|₡${tipo.precio} · ${tipo.cantidad} unidades|">
+                                ₡0 · 0 unidades
+                            </span>
+                        </li>
+                    </ul>
+                    <p class="alert alert-warning mt-3 mb-0" th:if="${evento.motivoRevision != null}"
+                       th:text="${evento.motivoRevision}"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" th:if="${evento.revisionPendiente or evento.revisionCambioPendiente}"
+         th:id="|rechazoEvento-${evento.id}|" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/admin/eventos/{id}/rechazar(id=${evento.id})}" method="post">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5">Rechazar evento</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p th:text="|Indica por qué se rechaza ${evento.titulo}.|"></p>
+                        <label class="form-label" th:for="|motivo-${evento.id}|">Motivo</label>
+                        <textarea class="form-control" th:id="|motivo-${evento.id}|" name="motivo"
+                                  rows="4" maxlength="1000" required
+                                  placeholder="Explica qué debe corregir el organizador."></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                        <button type="submit" class="btn btn-danger">Confirmar rechazo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" th:if="${evento.revisionRechazada}"
+         th:id="|motivoEvento-${evento.id}|" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" th:text="|Motivo del rechazo · ${evento.titulo}|">Motivo del rechazo</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body" th:text="${evento.motivoRevision}">Motivo</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<script th:src="@{/js/modulos/admin-eventos.js}" defer></script>
+</body>
+</html>

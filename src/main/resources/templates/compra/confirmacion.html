@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{catalogo/fragmentos :: head('Compra exitosa | EvenTicket')}"></head>
+<body class="compra-exitosa-page">
+<header th:replace="~{catalogo/fragmentos :: navPublica}"></header>
+
+<main class="compra-shell">
+    <section class="compra-mensaje-exito" aria-labelledby="tituloCompraExitosa">
+        <img class="compra-icono-exito" th:src="@{/img/compra/compra-exitosa.svg}"
+             alt="Compra procesada correctamente">
+        <h1 id="tituloCompraExitosa">¡Compra exitosa!</h1>
+        <p>
+            Tus entradas ya están listas para
+            <strong th:text="${compra.correoComprador}">comprador@email.com</strong>.
+        </p>
+    </section>
+
+    <section class="compra-resumen" aria-label="Resumen de la orden">
+        <div>
+            <small>ORDEN</small>
+            <strong th:text="|#${compra.codigoOrden}|">#ENT-2026-08421</strong>
+        </div>
+        <div>
+            <small>FECHA DE COMPRA</small>
+            <strong th:text="${#temporals.format(compra.fechaCompra, 'dd MMM yyyy · HH:mm')}">
+                16 dic 2026 · 10:42
+            </strong>
+        </div>
+        <div>
+            <small>TOTAL PAGADO</small>
+            <strong th:text="|₡${#numbers.formatInteger(compra.total, 1, 'WHITESPACE')}|">
+                ₡44 100
+            </strong>
+        </div>
+    </section>
+
+    <section class="compra-boletos" id="misBoletos">
+        <div class="compra-boletos-titulo">
+            <h2>Tus boletos</h2>
+            <span th:text="|${#lists.size(compra.boletos)} ENTRADAS|">2 ENTRADAS</span>
+        </div>
+
+        <div class="compra-boletos-grid">
+            <article class="compra-boleto" th:each="boleto, iter : ${compra.boletos}">
+                <header th:classappend="${iter.index % 2 == 0 ? ' compra-boleto-header-oscuro' : ' compra-boleto-header-violeta'}"
+                        th:text="${boleto.eventoNombre}">FESTIVAL BRUMA 2026</header>
+                <div class="compra-boleto-contenido">
+                    <div class="compra-boleto-info">
+                        <h3 th:text="${boleto.tipoEntradaNombre}">VIP · Acceso preferencial</h3>
+                        <p th:text="|${#temporals.format(boleto.fechaEvento, 'dd MMM · h:mm a')} · ${boleto.venueNombre}|">
+                            12 oct · 7:00 pm · Parque Viva
+                        </p>
+                        <small th:text="${boleto.codigo}">ENT-08421-A</small>
+                    </div>
+                    <img class="compra-boleto-qr"
+                         th:src="@{/compras/boletos/{codigoQr}/qr(codigoQr=${boleto.codigoQr})}"
+                         th:alt="|Código QR del boleto ${boleto.codigo}|">
+                    <p class="compra-boleto-nota">Presenta este QR en la entrada. Uso personal.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <div class="compra-acciones">
+        <a class="btn compra-historial-btn" th:href="@{/compras/historial}">
+            Ir a mi historial de compras
+        </a>
+    </div>
+</main>
+</body>
+</html>

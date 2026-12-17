@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{catalogo/fragmentos :: head('Historial de compras | EvenTicket')}"></head>
+<body class="compra-exitosa-page">
+<header th:replace="~{catalogo/fragmentos :: navPublica}"></header>
+
+<main class="compra-shell compra-historial-shell">
+    <h1>Historial de compras</h1>
+    <p class="text-secondary">Consulta tus órdenes y vuelve a ver tus boletos.</p>
+
+    <div th:replace="~{general/fragmentos :: mostrarMensajes}"></div>
+
+    <section class="card compra-historial-card" th:if="${!#lists.isEmpty(compras)}">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>ORDEN</th>
+                    <th>FECHA</th>
+                    <th>BOLETOS</th>
+                    <th>TOTAL</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="compra : ${compras}">
+                    <td th:text="|#${compra.codigoOrden}|">#ENT-2026-08421</td>
+                    <td th:text="${#temporals.format(compra.fechaCompra, 'dd MMM yyyy · HH:mm')}">
+                        16 dic 2026 · 10:42
+                    </td>
+                    <td th:text="${compra.cantidadBoletos}">2</td>
+                    <td th:text="|₡${#numbers.formatInteger(compra.total, 1, 'WHITESPACE')}|">
+                        ₡44 100
+                    </td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/compras/confirmacion/{codigoOrden}(codigoOrden=${compra.codigoOrden})}">
+                            Ver boletos
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="compra-historial-vacio" th:if="${#lists.isEmpty(compras)}">
+        <h2>Aún no tienes compras</h2>
+        <p>Cuando compres entradas, aparecerán aquí.</p>
+        <a class="btn compra-historial-btn" th:href="@{/eventos}">Explorar eventos</a>
+    </section>
+</main>
+</body>
+</html>
