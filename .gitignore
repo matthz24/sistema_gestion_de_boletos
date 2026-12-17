@@ -36,3 +36,6 @@ build/
 # Base de datos local MySQL
 /data/
 nbactions.xml
+
+#Credenciales de Firebase
+/src/main/resources/firebase/

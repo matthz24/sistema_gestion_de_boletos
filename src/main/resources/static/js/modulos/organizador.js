@@ -18,3 +18,45 @@ if (buscador) {
         });
     });
 }
+
+const buscadorEventos = document.getElementById('buscarEvento');
+const filtroEstadoEventos = document.getElementById('filtroEstado');
+const filtroFechaEventos = document.getElementById('filtroFecha');
+const filasEventos = document.querySelectorAll('#tablaEventos tr[data-estado]');
+const contadorEventos = document.getElementById('contadorEventos');
+
+function filtrarEventos() {
+    if (!filasEventos.length) return;
+
+    const texto = (buscadorEventos?.value || '').toLowerCase();
+    const estado = filtroEstadoEventos?.value || '';
+    const filtroFecha = filtroFechaEventos?.value || '';
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const limite = new Date(hoy);
+    limite.setDate(limite.getDate() + 30);
+
+    let visibles = 0;
+
+    filasEventos.forEach(fila => {
+        const coincideTexto = fila.textContent.toLowerCase().includes(texto);
+        const coincideEstado = !estado || fila.dataset.estado === estado;
+        const fecha = new Date(fila.dataset.fecha + 'T00:00:00');
+        const coincideFecha = !filtroFecha
+                || (filtroFecha === 'proximos' && fecha >= hoy && fecha <= limite)
+                || (filtroFecha === 'pasados' && fecha < hoy);
+
+        const mostrar = coincideTexto && coincideEstado && coincideFecha;
+        fila.hidden = !mostrar;
+        if (mostrar) visibles++;
+    });
+
+    if (contadorEventos) {
+        contadorEventos.textContent = `${visibles} EVENTOS`;
+    }
+}
+
+[buscadorEventos, filtroEstadoEventos, filtroFechaEventos].forEach(control => {
+    control?.addEventListener('input', filtrarEventos);
+    control?.addEventListener('change', filtrarEventos);
+});

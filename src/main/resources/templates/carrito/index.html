@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <head th:replace="~{catalogo/fragmentos :: head('Carrito | EvenTicket')}"></head>
     <body class="checkout-page">
         <header th:replace="~{catalogo/fragmentos :: navPublica}"></header>
@@ -85,14 +86,14 @@
                         <label class="checkout-payment-option checkout-paypal-option"
                                data-payment-option for="pagoPayPal">
                             <input class="checkout-radio-input" type="radio" id="pagoPayPal"
-                                   name="metodoPagoVista" value="paypal">
+                                   name="metodoPagoVista" value="paypal" disabled>
                             <img class="checkout-radio-image" data-radio-image
                                  th:src="@{/img/checkout/radio.svg}"
                                  th:attr="data-radio-off=@{/img/checkout/radio.svg},data-radio-on=@{/img/checkout/radio-seleccionado.svg}"
                                  alt="">
                             <span class="checkout-payment-copy">
-                                <strong>Pagar con PayPal</strong>
-                                <small>Serás redirigido a PayPal para completar el pago.</small>
+                                <strong>PayPal</strong>
+                                <small>Próximamente</small>
                             </span>
                             <span class="checkout-brand checkout-brand-dark">PayPal</span>
                         </label>
@@ -110,24 +111,40 @@
                             </label>
                             <span class="checkout-secure-badge">PAGO SEGURO</span>
 
+                            <form id="formPago" th:action="@{/pago/procesar}"
+                                  th:object="${pagoTarjetaForm}" method="post">
                             <div class="checkout-card-fields" id="camposTarjeta">
                                 <label class="checkout-field checkout-field-name">
                                     <span>Nombre del titular</span>
-                                    <input class="form-control" type="text" placeholder="Como aparece en la tarjeta" readonly aria-disabled="true">
+                                    <input class="form-control" type="text" th:field="*{titular}"
+                                           placeholder="Como aparece en la tarjeta"
+                                           autocomplete="cc-name" maxlength="100" required>
+                                    <small class="text-danger" th:errors="*{titular}"></small>
                                 </label>
                                 <label class="checkout-field checkout-field-number">
                                     <span>Número de tarjeta</span>
-                                    <input class="form-control" type="text" value="••••  ••••  ••••  4242" readonly aria-disabled="true">
+                                    <input class="form-control" type="text" th:field="*{numero}"
+                                           placeholder="4242 4242 4242 4242"
+                                           inputmode="numeric" autocomplete="cc-number"
+                                           maxlength="23" required>
+                                    <small class="text-danger" th:errors="*{numero}"></small>
                                 </label>
                                 <label class="checkout-field checkout-field-expiry">
                                     <span>Vencimiento</span>
-                                    <input class="form-control" type="text" placeholder="MM / AA" readonly aria-disabled="true">
+                                    <input class="form-control" type="text" th:field="*{vencimiento}"
+                                           placeholder="MM/AA · ej. 12/30" autocomplete="cc-exp"
+                                           maxlength="5" required>
+                                    <small class="text-danger" th:errors="*{vencimiento}"></small>
                                 </label>
                                 <label class="checkout-field checkout-field-cvv">
                                     <span>CVV</span>
-                                    <input class="form-control" type="text" placeholder="•••" readonly aria-disabled="true">
+                                    <input class="form-control" type="password" th:field="*{cvv}"
+                                           placeholder="•••" inputmode="numeric"
+                                           autocomplete="cc-csc" maxlength="4" required>
+                                    <small class="text-danger" th:errors="*{cvv}"></small>
                                 </label>
                             </div>
+                            </form>
                         </section>
                     </section>
                 </section>
@@ -162,18 +179,29 @@
                         </strong>
                     </div>
 
+                    <div class="alert alert-info py-2 small" sec:authorize="!isAuthenticated()">
+                        Inicia sesión como comprador para completar la compra.
+                        <a th:href="@{/login}">Iniciar sesión</a>
+                    </div>
+
                     <label class="checkout-terms" for="aceptaCondiciones">
-                        <input id="aceptaCondiciones" type="checkbox">
+                        <input id="aceptaCondiciones" type="checkbox" name="aceptaCondiciones"
+                               value="true" form="formPago" required>
                         <span>Acepto las condiciones de compra.</span>
                     </label>
+                    <div class="text-danger small mb-2" th:if="${errorCondiciones}"
+                         th:text="${errorCondiciones}"></div>
+                    <div class="alert alert-danger py-2 small" role="alert"
+                         th:if="${errorPago}" th:text="${errorPago}"></div>
 
-                    <button class="btn checkout-pay-button" id="btnPagar" type="button">
+                    <button class="btn checkout-pay-button" id="btnPagar"
+                            type="submit" form="formPago">
                         Pagar <span th:text="|₡${#numbers.formatInteger(resumen.total, 1, 'WHITESPACE')}|">₡44 100</span>
                     </button>
                     <p class="checkout-pay-note" id="avisoPago" role="status" hidden></p>
                     <p class="checkout-security-note">
                         <span aria-hidden="true">🔒</span>
-                        Pago protegido. La integración de pago se habilitará en las historias HU 8 y HU 9.
+                        Simulación local: no se realiza ningún cobro. Usa datos de prueba, nunca una tarjeta real.
                     </p>
 
                     <div class="checkout-brands" aria-label="Métodos de pago previstos">
