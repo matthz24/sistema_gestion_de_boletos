@@ -17,4 +17,7 @@ public interface SolicitudOrganizadorRepository extends JpaRepository<SolicitudO
 
     // Cuenta las solicitudes para el resumen administrativo.
     long countByEstado(EstadoSolicitud estado);
+
+    // Al eliminar un usuario se eliminan sus solicitudes de organizador.
+    void deleteByCorreoIgnoreCase(String correo);
 }

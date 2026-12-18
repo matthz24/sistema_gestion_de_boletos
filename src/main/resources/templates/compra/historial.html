@@ -17,8 +17,10 @@
                 <tr>
                     <th>ORDEN</th>
                     <th>FECHA</th>
+                    <th>EVENTO</th>
                     <th>BOLETOS</th>
                     <th>TOTAL</th>
+                    <th>ESTADO</th>
                     <th></th>
                 </tr>
                 </thead>
@@ -28,14 +30,16 @@
                     <td th:text="${#temporals.format(compra.fechaCompra, 'dd MMM yyyy · HH:mm')}">
                         16 dic 2026 · 10:42
                     </td>
+                    <td th:text="${compra.eventos}">Festival Bruma</td>
                     <td th:text="${compra.cantidadBoletos}">2</td>
                     <td th:text="|₡${#numbers.formatInteger(compra.total, 1, 'WHITESPACE')}|">
                         ₡44 100
                     </td>
+                    <td><span class="badge text-bg-success" th:text="${compra.estadoPago}">Pagada</span></td>
                     <td>
                         <a class="btn btn-sm btn-outline-primary"
-                           th:href="@{/compras/confirmacion/{codigoOrden}(codigoOrden=${compra.codigoOrden})}">
-                            Ver boletos
+                           th:href="@{/compras/detalle/{codigoOrden}(codigoOrden=${compra.codigoOrden})}">
+                            Ver detalle
                         </a>
                     </td>
                 </tr>

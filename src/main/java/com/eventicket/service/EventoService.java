@@ -14,18 +14,22 @@ import com.eventicket.domain.RolUsuario;
 import com.eventicket.domain.TipoEntrada;
 import com.eventicket.domain.Usuario;
 import com.eventicket.domain.Venue;
+import com.eventicket.eventos.EventoCambioEvent;
+import com.eventicket.repository.BoletoRepository;
 import com.eventicket.repository.CategoriaRepository;
 import com.eventicket.repository.EventoRepository;
 import com.eventicket.repository.UsuarioRepository;
 import com.eventicket.repository.VenueRepository;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -43,7 +47,9 @@ public class EventoService {
     private final CategoriaRepository categoriaRepository;
     private final VenueRepository venueRepository;
     private final UsuarioRepository usuarioRepository;
-    private final FirebaseStorageService firebaseStorageService; 
+    private final FirebaseStorageService firebaseStorageService;
+    private final BoletoRepository boletoRepository;
+    private final ApplicationEventPublisher eventPublisher; 
 
         
     // Límite de cada imagen:10 MB
@@ -210,7 +216,7 @@ public class EventoService {
         if (evento.isCancelado()) {
             throw new IllegalArgumentException("El evento ya fue cancelado.");
         }
-
+        exigirEventoNoOcurrido(evento);
         EventoEdicionForm form = new EventoEdicionForm();
         form.setTitulo(evento.getTitulo());
         form.setDescripcion(evento.getDescripcion());
@@ -234,7 +240,7 @@ public class EventoService {
         if (evento.isCancelado()) {
             throw new IllegalArgumentException("El evento ya fue cancelado.");
         }
-
+        exigirEventoNoOcurrido(evento);
         return new EventoImagenesView(evento.getImagenUrl(), evento.getBannerUrl());
     }
 
@@ -255,6 +261,7 @@ public class EventoService {
         if (evento.isCancelado()) {
             throw new IllegalArgumentException("No puedes editar un evento cancelado.");
         }
+        exigirEventoNoOcurrido(evento);
 
         LocalDateTime fechaHora = form.getFecha().atTime(form.getHora());
         if (!fechaHora.isAfter(LocalDateTime.now())) {
@@ -279,6 +286,8 @@ public class EventoService {
 
         EstadoRevisionEvento estadoAnterior = evento.getEstadoRevision();
         boolean estabaActivo = evento.isActivo();
+        // Se registra qué cambió para avisar a quienes ya compraron boletos.
+        List<String> cambios = detectarCambios(evento, form, fechaHora, venue);
 
         evento.setTitulo(form.getTitulo().trim());
         evento.setDescripcion(form.getDescripcion().trim());
@@ -317,8 +326,51 @@ public class EventoService {
             evento.setBannerUrl(nuevoBanner);
         }
 
+        // Si hay boletos vendidos, se notifica a los compradores tras guardar los cambios.
+        if (!cambios.isEmpty()) {
+            List<String> compradores = boletoRepository.correosCompradoresDelEvento(evento.getId());
+            if (!compradores.isEmpty()) {
+                eventPublisher.publishEvent(new EventoCambioEvent(
+                        EventoCambioEvent.Tipo.MODIFICADO, evento.getTitulo(),
+                        evento.getFechaHora(), venue.getNombreCompleto(),
+                        cambios, compradores));
+                avisos.append("Se notificará a ").append(compradores.size())
+                        .append(compradores.size() == 1 ? " comprador. " : " compradores. ");
+            }
+        }
         // Categorías y estado publicado/borrador se conservan.
         return avisos.isEmpty() ? null : avisos.toString().trim();
+    }
+
+    private List<String> detectarCambios(Evento evento, EventoEdicionForm form,
+            LocalDateTime nuevaFecha, Venue nuevoVenue) {
+        List<String> cambios = new ArrayList<>();
+        String nuevoTitulo = form.getTitulo().trim();
+        if (!evento.getTitulo().equals(nuevoTitulo)) {
+            cambios.add("Título: \"" + evento.getTitulo() + "\" → \"" + nuevoTitulo + "\"");
+        }
+        if (!evento.getFechaHora().equals(nuevaFecha)) {
+            cambios.add("Fecha y hora: " + evento.getFechaLarga() + " → "
+                    + String.format("%02d/%02d/%d %02d:%02d", nuevaFecha.getDayOfMonth(),
+                            nuevaFecha.getMonthValue(), nuevaFecha.getYear(),
+                            nuevaFecha.getHour(), nuevaFecha.getMinute()));
+        }
+        if (!evento.getVenue().getId().equals(nuevoVenue.getId())) {
+            cambios.add("Lugar: " + evento.getVenue().getNombreCompleto() + " → "
+                    + nuevoVenue.getNombreCompleto());
+        }
+        if (!evento.getDescripcion().equals(form.getDescripcion().trim())) {
+            cambios.add("Se actualizó la descripción del evento");
+        }
+        return cambios;
+    }
+
+    // Regla de HU 16: un evento que ya ocurrió no se puede editar ni cancelar.
+    private void exigirEventoNoOcurrido(Evento evento) {
+        if (evento.isFinalizado()) {
+            throw new IllegalArgumentException(
+                    "Un evento que ya ocurrió no se puede editar ni cancelar.");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -372,7 +424,7 @@ public class EventoService {
     }
 
     @Transactional
-    public void cancelar(Long id, String correoOrganizador) {
+    public int cancelar(Long id, String correoOrganizador) {
         Usuario organizador = usuarioRepository.findByCorreoIgnoreCase(correoOrganizador)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se encontró la cuenta del organizador."));
@@ -385,8 +437,17 @@ public class EventoService {
             throw new IllegalArgumentException("El evento ya fue cancelado.");
         }
 
+        exigirEventoNoOcurrido(evento);
         evento.setCancelado(true);
         evento.setActivo(false);
+        List<String> compradores = boletoRepository.correosCompradoresDelEvento(evento.getId());
+        if (!compradores.isEmpty()) {
+            eventPublisher.publishEvent(new EventoCambioEvent(
+                    EventoCambioEvent.Tipo.CANCELADO, evento.getTitulo(),
+                    evento.getFechaHora(), evento.getVenue().getNombreCompleto(),
+                    List.of(), compradores));
+        }
+        return compradores.size();
     }
 
     @Transactional(readOnly = true)
@@ -398,6 +459,15 @@ public class EventoService {
 
         return eventoRepository
                 .findByOrganizador_IdAndCanceladoFalseOrderByFechaHoraAsc(organizador.getId());
+    }
+
+    // Lista para "Mis eventos": incluye los cancelados, que se muestran con estado "Cancelado".
+    @Transactional(readOnly = true)
+    public List<Evento> listarTodosDelOrganizador(String correoOrganizador) {
+        Usuario organizador = usuarioRepository.findByCorreoIgnoreCase(correoOrganizador)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se encontró la cuenta del organizador."));
+        return eventoRepository.findByOrganizador_IdOrderByFechaHoraAsc(organizador.getId());
     }
 
     @Transactional
@@ -438,8 +508,5 @@ public class EventoService {
 
         evento.setActivo(true);
     }
-    
-    
-    
     
 }

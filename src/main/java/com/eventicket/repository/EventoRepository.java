@@ -25,6 +25,34 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
 
     boolean existsByVenue_Id(Long venueId);
 
+    // Se usa para impedir eliminar organizadores que ya tienen eventos.
+    boolean existsByOrganizador_Id(Long organizadorId);
+
+    // Eventos publicados actualmente (los cancelados se desactivan).
+    long countByActivoTrue();
+
+    // Todos los eventos de un organizador, incluidos los cancelados.
+    @EntityGraph(attributePaths = "venue")
+    List<Evento> findByOrganizador_IdOrderByFechaHoraAsc(Long organizadorId);
+
+    // Eventos de un organizador para el panel de estadísticas (0 en eventoId = todos).
+    @EntityGraph(attributePaths = {"venue", "tiposEntrada"})
+    @Query("""
+            SELECT DISTINCT e FROM Evento e
+            WHERE e.organizador.id = :organizadorId
+              AND (:eventoId = 0L OR e.id = :eventoId)
+              AND e.fechaHora >= :desde
+              AND e.fechaHora < :hasta
+            ORDER BY e.fechaHora DESC
+            """)
+    List<Evento> buscarParaEstadisticas(@Param("organizadorId") Long organizadorId,
+            @Param("eventoId") Long eventoId,
+            @Param("desde") LocalDateTime desde,
+            @Param("hasta") LocalDateTime hasta);
+
+    // Selector de eventos del filtro administrativo.
+    List<Evento> findAllByOrderByTituloAsc();
+
     void deleteByOrganizadorIsNullAndTituloIn(Collection<String> titulos);
 
     @EntityGraph(attributePaths = "venue")

@@ -36,6 +36,7 @@
                                 <option value="pendiente">Pendientes de aprobación</option>
                                 <option value="borrador">Borradores</option>
                                 <option value="rechazado">Rechazados</option>
+                                <option value="cancelado">Cancelados</option>
                             </select>
                         </div>
                         <div class="col-12 col-md-3">
@@ -82,7 +83,7 @@
                                 <td th:text="${#temporals.format(evento.fechaHora, 'dd MMM · HH:mm')}">
                                     12 oct · 19:00
                                 </td>
-                                <td aria-label="Ventas no disponibles">—</td>
+                                <td th:text="${vendidos.getOrDefault(evento.id, 0L)}">0</td>
                                 <td>
                                     <span class="badge rounded-pill"
                                           th:classappend="${evento.estadoOrganizadorClase}"
@@ -91,25 +92,31 @@
                                     </span>
                                 </td>
                                 <td class="text-nowrap">
-                                    <form th:if="${evento.puedePublicarse}" class="d-inline"
+                                    <form th:if="${evento.puedePublicarse and evento.editable}" class="d-inline"
                                           th:action="@{/organizador/eventos/{id}/publicar(id=${evento.id})}"
                                           method="post">
                                         <button class="btn btn-link btn-sm" type="submit">
                                             Publicar
                                         </button>
                                     </form>
-                                    <a class="btn btn-link btn-sm"
+                                    <a class="btn btn-link btn-sm" th:if="${evento.editable}"
                                        th:href="@{/organizador/eventos/{id}/editar(id=${evento.id})}">
                                         Editar
                                     </a>
-                                    <form class="d-inline"
+                                    <form class="d-inline" th:if="${evento.editable}"
                                           th:action="@{/organizador/eventos/{id}/cancelar(id=${evento.id})}"
                                           method="post"
-                                          onsubmit="return confirm('¿Cancelar este evento? Dejará de aparecer en el catálogo.');">
+                                          th:attr="data-confirmar=${vendidos.getOrDefault(evento.id, 0L) > 0
+                                              ? '¿Cancelar este evento? Ya tiene boletos vendidos: se notificará por correo a los compradores y dejará de estar disponible para la compra.'
+                                              : '¿Cancelar este evento? Dejará de estar disponible para la compra.'}">
                                         <button class="btn btn-link btn-sm text-danger" type="submit">
                                             Cancelar
                                         </button>
                                     </form>
+                                    <span class="text-secondary small" th:if="${!evento.editable}"
+                                          th:text="${evento.cancelado ? 'Evento cancelado' : 'Evento finalizado'}">
+                                        Evento finalizado
+                                    </span>
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(eventos)}">
@@ -122,7 +129,7 @@
                 </div>
 
                 <div class="card-footer bg-white text-secondary small">
-                    Los cambios en eventos publicados se reflejarán en la página de venta.
+                    Los cambios en eventos publicados se reflejan de inmediato en la página de venta. Un evento que ya ocurrió no se puede editar ni cancelar.
                 </div>
             </section>
         </div>

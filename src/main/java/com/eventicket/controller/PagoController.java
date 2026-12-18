@@ -55,7 +55,7 @@ public class PagoController {
         try {
             String codigoOrden = pagoService.procesarCompra(
                     session, authentication.getName(), form);
-            return "redirect:/compras/confirmacion/" + codigoOrden;
+            return "redirect:/compras/detalle/" + codigoOrden;
         } catch (IllegalArgumentException e) {
             form.setNumero("");
             form.setCvv("");
@@ -65,17 +65,22 @@ public class PagoController {
         }
     }
 
+    // Ruta anterior (enlaces de correos viejos): se redirige al detalle de compra.
     @GetMapping("/compras/confirmacion/{codigoOrden}")
-    public String confirmacion(
+    public String confirmacion(@PathVariable String codigoOrden) {
+        return "redirect:/compras/detalle/" + codigoOrden;
+    }
+
+    @GetMapping("/compras/detalle/{codigoOrden}")
+    public String detalle(
             @PathVariable String codigoOrden,
             Authentication authentication,
             Model model,
             RedirectAttributes redirectAttributes) {
         try {
-            CompraConfirmacionView compra = pagoService.buscarConfirmacion(
-                    codigoOrden, authentication.getName());
-            model.addAttribute("compra", compra);
-            return "compra/confirmacion";
+            model.addAttribute("compra",
+                    pagoService.buscarDetalle(codigoOrden, authentication.getName()));
+            return "compra/detalle";
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/compras/historial";

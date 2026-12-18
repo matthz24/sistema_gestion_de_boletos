@@ -94,7 +94,10 @@
                    th:href="@{/organizador/eventos/nuevo}">
                     <span>○</span> Crear evento
                 </a>
-                <span class="nav-inactivo"><span>○</span> Ventas y asistentes</span>
+                <a th:classappend="${menuActivo == 'estadisticas'} ? ' activo' : ''"
+                   th:href="@{/organizador/eventos/estadisticas}">
+                    <span>○</span> Estadísticas de ventas
+                </a>
                 <span class="nav-inactivo"><span>○</span> Ajustes</span>
             </nav>
 
@@ -122,8 +125,14 @@
                    th:href="@{/admin/eventos/solicitudes}">
                     <span>○</span> Eventos
                 </a>
-                <span class="nav-inactivo"><span>○</span> Usuarios</span>
-                <span class="nav-inactivo"><span>○</span> Reportes</span>
+                <a th:classappend="${menuActivo == 'usuarios'} ? ' activo' : ''"
+                   th:href="@{/admin/usuarios}">
+                    <span>○</span> Usuarios
+                </a>
+                <a th:classappend="${menuActivo == 'panel'} ? ' activo' : ''"
+                   th:href="@{/admin/panel}">
+                    <span>○</span> Panel global
+                </a>
                 <span class="nav-inactivo"><span>○</span> Configuración</span>
             </nav>
             <div class="usuario-admin"><span class="avatar">A</span><span><strong>Administrador</strong><small>Cuenta activa</small></span></div>

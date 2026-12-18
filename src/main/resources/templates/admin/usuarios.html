@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Gestión de usuarios | EvenTicket')}"></head>
+<body>
+<div class="admin-layout evento-layout">
+    <aside th:replace="~{organizador/fragmentos :: menuAdmin}"></aside>
+
+    <main class="admin-main">
+        <header class="barra-superior">
+            <span>Usuarios</span>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <a th:href="@{/eventos}">Vista previa del sistema</a>
+                <span class="avatar">A</span>
+                <span>Administrador</span>
+            </div>
+        </header>
+
+        <div class="admin-contenido evento-content">
+            <div class="mb-4">
+                <h1 class="h2 mb-2">Gestión de usuarios</h1>
+                <p class="text-secondary mb-0">
+                    Activa, desactiva o elimina cuentas para mantener la plataforma segura.
+                </p>
+            </div>
+
+            <div th:replace="~{general/fragmentos :: mostrarMensajes}"></div>
+
+            <section class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-12 col-md-4">
+                            <input id="buscarUsuario" class="form-control" type="search"
+                                   placeholder="Buscar por nombre o correo" aria-label="Buscar usuario">
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <select id="filtroRol" class="form-select" aria-label="Filtrar por rol">
+                                <option value="">Todos los roles</option>
+                                <option value="COMPRADOR">Comprador</option>
+                                <option value="ORGANIZADOR">Organizador</option>
+                                <option value="ADMINISTRADOR">Administrador</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <select id="filtroEstadoUsuario" class="form-select" aria-label="Filtrar por estado">
+                                <option value="">Todos los estados</option>
+                                <option value="activo">Activos</option>
+                                <option value="inactivo">Inactivos</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-2 text-md-end">
+                            <span id="contadorUsuarios" class="badge rounded-pill text-bg-primary"
+                                  th:text="|${#lists.size(usuarios)} USUARIOS|">0 USUARIOS</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>USUARIO</th><th>ROL</th><th>REGISTRO</th><th>ESTADO</th><th>ACCIONES</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tablaUsuarios">
+                        <tr th:each="u : ${usuarios}" data-usuario-fila
+                            th:attr="data-rol=${u.rol}, data-estado=${u.activo ? 'activo' : 'inactivo'}">
+                            <td>
+                                <strong th:text="${u.nombreCompleto}">Nombre</strong>
+                                <small class="d-block text-secondary" th:text="${u.correo}">correo@email.com</small>
+                            </td>
+                            <td th:text="${#strings.capitalize(#strings.toLowerCase(u.rol))}">Comprador</td>
+                            <td th:text="${#temporals.format(u.fechaRegistro, 'dd MMM yyyy')}">16 dic 2026</td>
+                            <td>
+                                <span class="badge rounded-pill"
+                                      th:classappend="${u.activo} ? 'text-bg-success' : 'text-bg-secondary'"
+                                      th:text="${u.activo ? 'Activo' : 'Inactivo'}">Activo</span>
+                            </td>
+                            <td class="text-nowrap">
+                                <span class="text-secondary small"
+                                      th:if="${u.correo.equalsIgnoreCase(correoActual)}">Tu cuenta</span>
+                                <th:block th:unless="${u.correo.equalsIgnoreCase(correoActual)}">
+                                    <form class="d-inline" th:if="${!u.activo}"
+                                          th:action="@{/admin/usuarios/{id}/activar(id=${u.id})}" method="post">
+                                        <button class="btn btn-link btn-sm" type="submit">Activar</button>
+                                    </form>
+                                    <form class="d-inline" th:if="${u.activo}"
+                                          th:action="@{/admin/usuarios/{id}/desactivar(id=${u.id})}" method="post"
+                                          th:attr="data-confirmar=|¿Desactivar a ${u.nombreCompleto}? No podrá acceder a la plataforma.|">
+                                        <button class="btn btn-link btn-sm text-warning" type="submit">Desactivar</button>
+                                    </form>
+                                    <form class="d-inline"
+                                          th:action="@{/admin/usuarios/{id}/eliminar(id=${u.id})}" method="post"
+                                          th:attr="data-confirmar=|¿Eliminar definitivamente a ${u.nombreCompleto}? Esta acción no se puede deshacer.|">
+                                        <button class="btn btn-link btn-sm text-danger" type="submit">Eliminar</button>
+                                    </form>
+                                </th:block>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(usuarios)}">
+                            <td colspan="5" class="text-center text-secondary py-5">No hay usuarios registrados.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white text-secondary small"
+                     th:text="|${activosCount} activos · ${inactivosCount} inactivos. Un usuario con compras o eventos no se puede eliminar; desactívalo para bloquear su acceso.|">
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<script th:src="@{/js/modulos/usuarios.js}" defer></script>
+</body>
+</html>

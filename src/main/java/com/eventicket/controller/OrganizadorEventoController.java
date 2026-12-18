@@ -10,6 +10,7 @@ import com.eventicket.domain.EstadoRevisionEvento;
 import com.eventicket.domain.Evento;
 import com.eventicket.repository.CategoriaRepository;
 import com.eventicket.repository.VenueRepository;
+import com.eventicket.service.EstadisticaService;
 import com.eventicket.service.EventoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,7 @@ import java.util.List;
 public class OrganizadorEventoController {
 
     private final EventoService eventoService;
+    private final EstadisticaService estadisticaService;
     private final VenueRepository venueRepository;
     private final CategoriaRepository categoriaRepository;
 
@@ -76,8 +78,10 @@ public class OrganizadorEventoController {
     public String misEventos(Authentication authentication, Model model) {
         model.addAttribute(
                 "eventos",
-                eventoService.listarDelOrganizador(authentication.getName())
+                eventoService.listarTodosDelOrganizador(authentication.getName())
         );
+        model.addAttribute("vendidos",
+                estadisticaService.vendidosPorEvento(authentication.getName()));
         model.addAttribute("menuActivo", "mis-eventos");
         return "organizador/mis-eventos";
     }
@@ -183,13 +187,15 @@ public class OrganizadorEventoController {
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
         try {
-            eventoService.cancelar(id, authentication.getName());
-            redirectAttributes.addFlashAttribute(
-                    "aviso", "El evento fue cancelado y se quitó de la lista.");
-        } catch (IllegalArgumentException e) {
+            int notificados = eventoService.cancelar(id, authentication.getName());
+            redirectAttributes.addFlashAttribute("aviso",
+                    "El evento fue cancelado y ya no está disponible para la compra."
+                    + (notificados == 0 ? ""
+                            : " Se notificará a " + notificados
+                            + (notificados == 1 ? " comprador." : " compradores.")));
+        } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
-
         return "redirect:/organizador/eventos/mis-eventos";
     }
 

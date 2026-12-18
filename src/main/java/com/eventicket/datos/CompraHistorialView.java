@@ -7,5 +7,7 @@ public record CompraHistorialView(
         String codigoOrden,
         LocalDateTime fechaCompra,
         BigDecimal total,
-        int cantidadBoletos) {
+        int cantidadBoletos,
+        String eventos,
+        String estadoPago) {
 }

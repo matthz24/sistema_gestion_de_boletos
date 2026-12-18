@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{catalogo/fragmentos :: head('Detalle de compra | EvenTicket')}"></head>
+<body class="dc-page">
+
+<header class="dc-topbar">
+    <div class="dc-topbar-in">
+        <a class="dc-topbar-titulo" th:href="@{/compras/historial}">Mis compras</a>
+        <span class="dc-topbar-usuario" th:text="${compra.nombreComprador}">María López</span>
+    </div>
+</header>
+
+<main class="dc-main">
+    <nav class="dc-migas" aria-label="Ruta de navegación">
+        <a th:href="@{/eventos}">Inicio</a> <span>/</span>
+        <a th:href="@{/compras/historial}">Mi cuenta</a> <span>/</span>
+        <a th:href="@{/compras/historial}">Mis compras</a>
+    </nav>
+
+    <h1 class="dc-titulo">Detalle de compra</h1>
+    <p class="dc-subtitulo">Tus boletos están listos para descargar.</p>
+
+    <section class="dc-estado" aria-label="Estado de la compra">
+        <span class="dc-estado-icono" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                 stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.5l4.5 4.5L19 7.5"/>
+            </svg>
+        </span>
+        <div class="dc-estado-texto">
+            <h2>Compra confirmada</h2>
+            <p th:text="|Orden ${compra.codigoOrden} · ${compra.fechaCompraTexto} · ${compra.estadoPago}|">
+                Orden ENT-2026-0842 · 05 oct 2026 · Pagada
+            </p>
+        </div>
+        <span class="dc-pill-pago">PAGO APROBADO</span>
+    </section>
+
+    <section class="dc-evento" th:each="evento : ${compra.eventos}">
+        <h2 th:text="${evento.nombre}">Festival Bruma</h2>
+        <p class="dc-evento-fecha" th:text="${evento.fechaTexto}">Sábado, 12 de diciembre · 18:00</p>
+        <p class="dc-evento-lugar" th:text="${evento.venue}">Centro de Eventos La Sabana · San José</p>
+
+        <div class="dc-boletos">
+            <article class="dc-boleto" th:each="boleto : ${evento.boletos}"
+                     th:classappend="|dc-color-${boleto.color}|">
+                <div class="dc-boleto-info">
+                    <h3 th:text="|Boleto ${boleto.categoria}|">Boleto VIP</h3>
+                    <span class="dc-chip" th:text="${#strings.toUpperCase(boleto.categoria)}">VIP</span>
+                    <p class="dc-boleto-desc"
+                       th:text="${boleto.descripcion != null and !boleto.descripcion.isBlank()
+                                  ? boleto.descripcion : 'Acceso ' + boleto.categoria}">
+                        Acceso preferencial · Fila A
+                    </p>
+                    <small>Código de boleto</small>
+                    <strong th:text="${boleto.codigo}">B-0842-01</strong>
+                </div>
+                <img class="dc-qr"
+                     th:src="@{/compras/boletos/{codigoQr}/qr(codigoQr=${boleto.codigoQr})}"
+                     th:alt="|Código QR del boleto ${boleto.codigo}|">
+            </article>
+        </div>
+    </section>
+
+    <div class="dc-acciones">
+        <button type="button" class="dc-btn dc-btn-principal" id="btnDescargarBoletos">
+            Descargar boletos
+        </button>
+        <a class="dc-btn dc-btn-borde" th:href="@{/compras/historial}">Volver a mis compras</a>
+    </div>
+    <p class="dc-nota-descarga">
+        Se abrirá el diálogo de impresión: elige «Guardar como PDF» para descargar tus boletos con sus QR.
+    </p>
+</main>
+
+<script th:src="@{/js/modulos/compra-detalle.js}" defer></script>
+</body>
+</html>

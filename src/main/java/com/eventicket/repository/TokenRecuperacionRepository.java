@@ -22,4 +22,7 @@ public interface TokenRecuperacionRepository extends JpaRepository<TokenRecupera
     
     // Permite invalidar los tokens anteriores al pedir uno nuevo.
     List<TokenRecuperacion> findByUsuarioAndUsadoFalse(Usuario usuario);
+
+    // Al eliminar un usuario se eliminan sus tokens de recuperación.
+    void deleteByUsuario(Usuario usuario);
 }

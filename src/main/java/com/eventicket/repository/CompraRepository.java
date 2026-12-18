@@ -16,6 +16,13 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
     })
     Optional<Compra> findByCodigoOrdenAndComprador_Id(String codigoOrden, Long compradorId);
 
-    @EntityGraph(attributePaths = "boletos")
+    @EntityGraph(attributePaths = {
+        "boletos",
+        "boletos.tipoEntrada",
+        "boletos.tipoEntrada.evento"
+    })
     List<Compra> findByComprador_IdOrderByFechaCompraDesc(Long compradorId);
+
+    // Se usa para impedir eliminar usuarios que ya tienen compras.
+    boolean existsByComprador_Id(Long compradorId);
 }

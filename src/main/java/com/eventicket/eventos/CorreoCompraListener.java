@@ -38,7 +38,7 @@ public class CorreoCompraListener {
                     .map(this::filaBoleto)
                     .collect(Collectors.joining());
             String enlace = urlBase.replaceAll("/+$", "")
-                    + "/compras/confirmacion/" + compra.codigoOrden();
+                    + "/compras/detalle/" + compra.codigoOrden();
 
             String contenido = """
                     <div style="font-family:Arial,sans-serif;color:#1a1f33;max-width:640px;margin:auto">
