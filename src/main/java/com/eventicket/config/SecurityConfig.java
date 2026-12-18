@@ -8,6 +8,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -36,8 +38,7 @@ public class SecurityConfig {
                         .requestMatchers("/login", "/auth/**").permitAll()
                         .requestMatchers("/acceso_denegado").permitAll()
                         .requestMatchers("/organizador/solicitud").hasRole("COMPRADOR")
-                        .requestMatchers("/admin/organizadores/**", "/admin/venues/**",
-                                "/admin/eventos/**")
+                        .requestMatchers("/admin/**")
                         .hasRole("ADMINISTRADOR")
                         .requestMatchers("/organizador/eventos/**").hasAnyRole("ORGANIZADOR", "ADMINISTRADOR")
                         .requestMatchers("/carrito/**").permitAll()
@@ -64,11 +65,18 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .maximumSessions(1)
                         .maxSessionsPreventsLogin(false)
+                        .sessionRegistry(sessionRegistry())
                 );
 
         return http.build();
     }
     
+
+    // Registro de sesiones: permite cerrar la sesión de un usuario desactivado (HU 22).
+    @Bean
+    public SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
+    }
 
     // ESTO ES PARA MANTENER ACTUALIZADO QUE SIEMPRE SEA 1 INICIO DE SESIÓN
     @Bean

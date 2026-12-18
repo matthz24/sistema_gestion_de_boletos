@@ -17,6 +17,8 @@
         <link rel="stylesheet"
               th:if="${titulo == 'Compra exitosa | EvenTicket' or titulo == 'Historial de compras | EvenTicket'}"
               th:href="@{/css/compra.css}">
+        <link rel="stylesheet" th:if="${titulo == 'Detalle de compra | EvenTicket'}"
+              th:href="@{/css/compra-detalle.css}">
     </head>
 
     <header th:fragment="navPublica" class="cat-nav">
@@ -26,7 +28,7 @@
             <nav class="cat-nav-links" aria-label="Navegación principal">
                 <a class="activo" th:href="@{/eventos}">Explorar</a>
                 <a th:href="@{/eventos#filtros}">Categorías</a>
-                <a th:href="@{/eventos}">Ayuda</a>
+                <a sec:authorize="hasRole('COMPRADOR')" th:href="@{/compras/historial}">Historial</a>
                 <a th:href="@{/carrito}">Carrito</a>
             </nav>
 

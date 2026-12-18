@@ -60,3 +60,13 @@ function filtrarEventos() {
     control?.addEventListener('input', filtrarEventos);
     control?.addEventListener('change', filtrarEventos);
 });
+
+
+// Confirmación antes de cancelar un evento (HU 16).
+document.querySelectorAll('form[data-confirmar]').forEach(function (formulario) {
+    formulario.addEventListener('submit', function (evento) {
+        if (!window.confirm(formulario.dataset.confirmar)) {
+            evento.preventDefault();
+        }
+    });
+});

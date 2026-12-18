@@ -1,6 +1,9 @@
 package com.eventicket.service;
 
 import com.eventicket.datos.BoletoCompraView;
+import com.eventicket.datos.BoletoDetalleView;
+import com.eventicket.datos.CompraDetalleView;
+import com.eventicket.datos.EventoCompraView;
 import com.eventicket.datos.CompraConfirmacionView;
 import com.eventicket.datos.CompraHistorialView;
 import com.eventicket.datos.PagoTarjetaForm;
@@ -19,6 +22,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +46,14 @@ public class PagoService {
     private final CompraRepository compraRepository;
     private final BoletoRepository boletoRepository;
     private final ApplicationEventPublisher eventPublisher;
+
+    // Los pagos son simulados y se registran ya aprobados.
+    private static final String ESTADO_PAGO = "Pagada";
+    private static final Locale ES = Locale.forLanguageTag("es-CR");
+    private static final DateTimeFormatter FECHA_EVENTO
+            = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM · HH:mm", ES);
+    private static final DateTimeFormatter FECHA_COMPRA
+            = DateTimeFormatter.ofPattern("dd MMM yyyy", ES);
 
     @Transactional
     public String procesarCompra(
@@ -168,8 +183,52 @@ public class PagoService {
                 .stream()
                 .map(compra -> new CompraHistorialView(
                         compra.getCodigoOrden(), compra.getFechaCompra(), compra.getTotal(),
-                        compra.getBoletos().size()))
+                        compra.getBoletos().size(),
+                        compra.getBoletos().stream()
+                                .map(b -> b.getTipoEntrada().getEvento().getTitulo())
+                                .distinct()
+                                .collect(Collectors.joining(", ")),
+                        ESTADO_PAGO))
                 .toList();
+    }
+
+    // Detalle de compra (HU 11): boletos agrupados por evento, con QR y estado del pago.
+    @Transactional(readOnly = true)
+    public CompraDetalleView buscarDetalle(String codigoOrden, String correo) {
+        Usuario comprador = buscarComprador(correo);
+        Compra compra = compraRepository
+                .findByCodigoOrdenAndComprador_Id(codigoOrden, comprador.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se encontró esa compra para tu cuenta."));
+
+        // Cada categoría distinta recibe un color para diferenciar sus boletos.
+        Map<String, Integer> colores = new LinkedHashMap<>();
+        Map<Long, List<BoletoDetalleView>> boletosPorEvento = new LinkedHashMap<>();
+        Map<Long, Evento> eventos = new LinkedHashMap<>();
+        for (Boleto boleto : compra.getBoletos()) {
+            TipoEntrada tipo = boleto.getTipoEntrada();
+            Evento evento = tipo.getEvento();
+            int color = colores.computeIfAbsent(tipo.getNombre(), n -> colores.size());
+            eventos.putIfAbsent(evento.getId(), evento);
+            boletosPorEvento.computeIfAbsent(evento.getId(), k -> new ArrayList<>())
+                    .add(new BoletoDetalleView(boleto.getCodigo(), boleto.getCodigoQr(),
+                            tipo.getNombre(), tipo.getDescripcion(), color % 4));
+        }
+        List<EventoCompraView> grupos = new ArrayList<>();
+        for (Map.Entry<Long, List<BoletoDetalleView>> entrada : boletosPorEvento.entrySet()) {
+            Evento evento = eventos.get(entrada.getKey());
+            grupos.add(new EventoCompraView(evento.getTitulo(),
+                    capitalizar(FECHA_EVENTO.format(evento.getFechaHora())),
+                    evento.getVenue().getNombreCompleto(), entrada.getValue()));
+        }
+        return new CompraDetalleView(compra.getCodigoOrden(),
+                FECHA_COMPRA.format(compra.getFechaCompra()), compra.getTotal(),
+                comprador.getNombreCompleto(), ESTADO_PAGO,
+                compra.getBoletos().size(), grupos);
+    }
+
+    private String capitalizar(String texto) {
+        return texto.isEmpty() ? texto : Character.toUpperCase(texto.charAt(0)) + texto.substring(1);
     }
 
     @Transactional(readOnly = true)

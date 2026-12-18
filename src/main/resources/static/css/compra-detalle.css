@@ -1,0 +1,69 @@
+/* Detalle de compra y boletos (HU 11) */
+.dc-page { min-height: 100vh; background: #f8f9fd; color: #1a1f33; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+
+.dc-topbar { background: #fff; border-bottom: 1px solid #eceef6; }
+.dc-topbar-in { width: min(100% - 32px, 1040px); margin: 0 auto; height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+.dc-topbar-titulo { color: #1a1f33; text-decoration: none; }
+.dc-topbar-usuario { color: #1a1f33; font-weight: 500; }
+
+.dc-main { width: min(100% - 32px, 1040px); margin: 0 auto; padding: 34px 0 64px; }
+.dc-main > * { max-width: 760px; }
+
+.dc-migas { display: flex; gap: 6px; margin-bottom: 18px; font-size: 10px; color: #8a93a9; }
+.dc-migas a { color: #8a93a9; text-decoration: none; }
+.dc-migas a:hover { color: #5c57e8; }
+
+.dc-titulo { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+.dc-subtitulo { margin: 6px 0 22px; color: #6b758c; font-size: 12px; }
+
+.dc-estado { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border: 1px solid #e6e9f3; border-radius: 12px; background: #fff; }
+.dc-estado-icono { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #dff6ea; color: #16a06a; }
+.dc-estado-texto { flex: 1; min-width: 0; }
+.dc-estado-texto h2 { margin: 0; font-size: 14px; font-weight: 700; }
+.dc-estado-texto p { margin: 4px 0 0; color: #7d869c; font-size: 10px; overflow-wrap: anywhere; }
+.dc-pill-pago { flex: none; padding: 5px 12px; border-radius: 999px; background: #dff6ea; color: #138a5a; font-size: 9px; font-weight: 700; letter-spacing: .03em; }
+
+.dc-evento { margin-top: 28px; }
+.dc-evento h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.dc-evento-fecha { margin: 5px 0 0; color: #7d869c; font-size: 11px; }
+.dc-evento-lugar { margin: 2px 0 0; color: #5c57e8; font-size: 11px; font-weight: 600; }
+
+.dc-boletos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.dc-boleto { --dc-color: #5c57e8; display: flex; justify-content: space-between; gap: 12px; padding: 20px 20px 18px; border: 1px solid #e6e9f3; border-top: 4px solid var(--dc-color); border-radius: 8px; background: #fff; break-inside: avoid; }
+.dc-color-0 { --dc-color: #5c57e8; }
+.dc-color-1 { --dc-color: #1fa57a; }
+.dc-color-2 { --dc-color: #e59a1f; }
+.dc-color-3 { --dc-color: #2f8fd8; }
+
+.dc-boleto-info { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.dc-boleto-info h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.dc-chip { padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--dc-color) 14%, #fff); color: var(--dc-color); font-size: 8px; font-weight: 700; letter-spacing: .04em; }
+.dc-boleto-desc { margin: 12px 0 18px; color: #7d869c; font-size: 10px; }
+.dc-boleto-info small { color: #9aa2b7; font-size: 8px; }
+.dc-boleto-info strong { margin-top: 3px; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+
+.dc-qr { flex: none; width: 92px; height: 92px; align-self: flex-start; border: 1px solid #eceef6; border-radius: 6px; padding: 4px; image-rendering: pixelated; }
+
+.dc-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.dc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 22px; border-radius: 6px; font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.dc-btn-principal { background: #5c57e8; color: #fff; }
+.dc-btn-principal:hover { background: #4d48d4; }
+.dc-btn-borde { background: #fff; color: #5c57e8; border-color: #dcdff0; }
+.dc-btn-borde:hover { background: #f3f2ff; }
+.dc-nota-descarga { margin-top: 10px; color: #9aa2b7; font-size: 9px; }
+
+@media (max-width: 640px) {
+    .dc-boletos { grid-template-columns: 1fr; }
+    .dc-estado { flex-wrap: wrap; }
+    .dc-pill-pago { margin-left: 50px; }
+}
+
+/* Al imprimir / guardar como PDF solo queda el detalle y los boletos */
+@media print {
+    .dc-page { background: #fff; }
+    .dc-topbar, .dc-migas, .dc-acciones, .dc-nota-descarga { display: none !important; }
+    .dc-main { width: 100%; padding: 0; }
+    .dc-main > * { max-width: none; }
+    .dc-boleto { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .dc-chip, .dc-pill-pago, .dc-estado-icono { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

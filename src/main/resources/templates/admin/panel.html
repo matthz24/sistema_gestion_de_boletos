@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{general/fragmentos :: head('Panel global | EvenTicket')}"></head>
+<body>
+<div class="admin-layout evento-layout">
+    <aside th:replace="~{organizador/fragmentos :: menuAdmin}"></aside>
+
+    <main class="admin-main">
+        <header class="barra-superior">
+            <span>Panel global</span>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <a th:href="@{/eventos}">Vista previa del sistema</a>
+                <span class="avatar">A</span>
+                <span>Administrador</span>
+            </div>
+        </header>
+
+        <div class="admin-contenido evento-content">
+            <div class="mb-4">
+                <h1 class="h2 mb-2">Ventas y estadísticas globales</h1>
+                <p class="text-secondary mb-0">Monitorea el negocio de toda la plataforma.</p>
+            </div>
+
+            <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+
+            <section class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="card h-100"><div class="card-body">
+                        <small class="text-secondary">TOTAL DE VENTAS</small>
+                        <div class="h2 mb-0" th:text="${panel.totalVentas}">0</div>
+                        <small class="text-secondary" th:text="|${panel.boletosVendidos} boletos|">0 boletos</small>
+                    </div></div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="card h-100"><div class="card-body">
+                        <small class="text-secondary">INGRESOS</small>
+                        <div class="h2 mb-0"
+                             th:text="|₡${#numbers.formatInteger(panel.ingresos, 1, 'WHITESPACE')}|">₡0</div>
+                        <small class="text-secondary">Por venta de boletos</small>
+                    </div></div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="card h-100"><div class="card-body">
+                        <small class="text-secondary">EVENTOS ACTIVOS</small>
+                        <div class="h2 mb-0" th:text="${panel.eventosActivos}">0</div>
+                        <small class="text-secondary">Publicados ahora</small>
+                    </div></div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="card h-100"><div class="card-body">
+                        <small class="text-secondary">ORGANIZADORES APROBADOS</small>
+                        <div class="h2 mb-0" th:text="${panel.organizadoresAprobados}">0</div>
+                        <small class="text-secondary">Cuentas activas</small>
+                    </div></div>
+                </div>
+            </section>
+
+            <section class="card mb-4">
+                <div class="card-body">
+                    <form class="row g-3 align-items-end" method="get" th:action="@{/admin/panel}">
+                        <div class="col-12 col-md-3">
+                            <label for="organizadorId" class="form-label">Organizador</label>
+                            <select id="organizadorId" name="organizadorId" class="form-select">
+                                <option value="">Todos</option>
+                                <option th:each="o : ${organizadores}" th:value="${o.id}" th:text="${o.etiqueta}"
+                                        th:selected="${filtroOrganizador != null and filtroOrganizador == o.id}">Org</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label for="eventoId" class="form-label">Evento</label>
+                            <select id="eventoId" name="eventoId" class="form-select">
+                                <option value="">Todos</option>
+                                <option th:each="e : ${eventosOpciones}" th:value="${e.id}" th:text="${e.etiqueta}"
+                                        th:selected="${filtroEvento != null and filtroEvento == e.id}">Evento</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label for="desde" class="form-label">Venta desde</label>
+                            <input id="desde" name="desde" type="date" class="form-control" th:value="${filtroDesde}">
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label for="hasta" class="form-label">Venta hasta</label>
+                            <input id="hasta" name="hasta" type="date" class="form-control" th:value="${filtroHasta}">
+                        </div>
+                        <div class="col-12 col-md-2 d-flex gap-2">
+                            <button class="btn btn-primary" type="submit">Filtrar</button>
+                            <a class="btn btn-outline-secondary" th:href="@{/admin/panel}">Limpiar</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Listado de ventas</h2>
+                    <span class="badge rounded-pill text-bg-primary"
+                          th:text="|${#lists.size(panel.ventas)} REGISTROS|">0 REGISTROS</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>ORDEN</th><th>FECHA</th><th>COMPRADOR</th><th>EVENTO</th>
+                            <th>ORGANIZADOR</th><th>BOLETOS</th><th>MONTO</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="v : ${panel.ventas}">
+                            <td th:text="${v.codigoOrden}">ENT-2026-ABC</td>
+                            <td th:text="${#temporals.format(v.fechaCompra, 'dd MMM yyyy · HH:mm')}">16 dic 2026</td>
+                            <td th:text="${v.comprador}">Comprador</td>
+                            <td th:text="${v.evento}">Evento</td>
+                            <td th:text="${v.organizador}">Organizador</td>
+                            <td th:text="${v.boletos}">1</td>
+                            <td th:text="|₡${#numbers.formatInteger(v.monto, 1, 'WHITESPACE')}|">₡0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(panel.ventas)}">
+                            <td colspan="7" class="text-center text-secondary py-5"
+                                th:text="${hayFiltros ? 'No hay ventas que coincidan con el filtro.' : 'Aún no hay ventas registradas.'}">
+                                Aún no hay ventas registradas.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

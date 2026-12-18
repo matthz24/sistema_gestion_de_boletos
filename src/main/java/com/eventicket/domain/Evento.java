@@ -141,7 +141,19 @@ public class Evento implements Serializable {
         return estilo.toString();
     }
 
+    // Un evento ya ocurrido no puede editarse ni cancelarse.
+    public boolean isFinalizado() {
+        return fechaHora != null && !fechaHora.isAfter(LocalDateTime.now());
+    }
+
+    public boolean isEditable() {
+        return !cancelado && !isFinalizado();
+    }
+
     public String getEstadoOrganizadorEtiqueta() {
+        if (cancelado) {
+            return "Cancelado";
+        }
         if (activo) {
             return "Publicado";
         }
@@ -155,6 +167,9 @@ public class Evento implements Serializable {
     }
 
     public String getEstadoOrganizadorClase() {
+        if (cancelado) {
+            return "text-bg-dark";
+        }
         if (activo) {
             return "text-bg-success";
         }
@@ -167,6 +182,9 @@ public class Evento implements Serializable {
     }
 
     public String getEstadoOrganizadorFiltro() {
+        if (cancelado) {
+            return "cancelado";
+        }
         if (activo) {
             return "publicado";
         }

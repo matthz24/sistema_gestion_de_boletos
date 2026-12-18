@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{general/fragmentos :: head('Estadísticas de ventas | EvenTicket')}"></head>
+<body>
+<div class="admin-layout evento-layout">
+    <aside th:replace="~{organizador/fragmentos :: menuOrganizador}"></aside>
+
+    <main class="admin-main">
+        <header class="barra-superior">
+            <span>Estadísticas de ventas</span>
+            <a class="ms-auto" th:href="@{/eventos}">Vista previa del sistema</a>
+        </header>
+
+        <div class="admin-contenido evento-content">
+            <div class="mb-4">
+                <h1 class="h2 mb-2">Estadísticas de ventas</h1>
+                <p class="text-secondary mb-0">
+                    Boletos vendidos, disponibles e ingresos de tus eventos.
+                </p>
+            </div>
+
+            <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+
+            <section class="card mb-4">
+                <div class="card-body">
+                    <form class="row g-3 align-items-end" method="get"
+                          th:action="@{/organizador/eventos/estadisticas}">
+                        <div class="col-12 col-md-4">
+                            <label for="eventoId" class="form-label">Evento</label>
+                            <select id="eventoId" name="eventoId" class="form-select">
+                                <option value="">Todos mis eventos</option>
+                                <option th:each="op : ${opcionesEventos}" th:value="${op.id}"
+                                        th:text="${op.etiqueta}"
+                                        th:selected="${filtroEvento != null and filtroEvento == op.id}">Evento</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label for="desde" class="form-label">Evento desde</label>
+                            <input id="desde" name="desde" type="date" class="form-control"
+                                   th:value="${filtroDesde}">
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label for="hasta" class="form-label">Evento hasta</label>
+                            <input id="hasta" name="hasta" type="date" class="form-control"
+                                   th:value="${filtroHasta}">
+                        </div>
+                        <div class="col-12 col-md-4 d-flex gap-2">
+                            <button class="btn btn-primary" type="submit">Filtrar</button>
+                            <a class="btn btn-outline-secondary"
+                               th:href="@{/organizador/eventos/estadisticas}">Limpiar</a>
+                        </div>
+                    </form>
+                    <small class="text-secondary d-block mt-2">
+                        El rango de fechas se aplica a la fecha de realización del evento.
+                    </small>
+                </div>
+            </section>
+
+            <section class="row g-3 mb-4">
+                <div class="col-12 col-md-4">
+                    <div class="card h-100"><div class="card-body">
+                        <small class="text-secondary">BOLETOS VENDIDOS</small>
+                        <div class="h2 mb-0" th:text="${totalVendidos}">0</div>
+                    </div></div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card h-100"><div class="card-body">
+                        <small class="text-secondary">BOLETOS DISPONIBLES</small>
+                        <div class="h2 mb-0" th:text="${totalDisponibles}">0</div>
+                    </div></div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card h-100"><div class="card-body">
+                        <small class="text-secondary">INGRESOS TOTALES</small>
+                        <div class="h2 mb-0"
+                             th:text="|₡${#numbers.formatInteger(totalIngresos, 1, 'WHITESPACE')}|">₡0</div>
+                    </div></div>
+                </div>
+            </section>
+
+            <section class="card mb-4" th:each="e : ${eventos}">
+                <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h2 class="h5 mb-0" th:text="${e.titulo}">Evento</h2>
+                        <small class="text-secondary"
+                               th:text="${#temporals.format(e.fechaHora, 'dd MMM yyyy · HH:mm')}">12 dic 2026</small>
+                        <span class="badge text-bg-dark ms-1" th:if="${e.cancelado}">Cancelado</span>
+                    </div>
+                    <div class="d-flex gap-4 text-end">
+                        <div><small class="text-secondary d-block">Vendidos</small>
+                            <strong th:text="${e.vendidos}">0</strong></div>
+                        <div><small class="text-secondary d-block">Disponibles</small>
+                            <strong th:text="${e.disponibles}">0</strong></div>
+                        <div><small class="text-secondary d-block">Ingresos</small>
+                            <strong th:text="|₡${#numbers.formatInteger(e.ingresos, 1, 'WHITESPACE')}|">₡0</strong></div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>CATEGORÍA</th><th>PRECIO</th><th>VENDIDOS</th>
+                            <th>DISPONIBLES</th><th>INGRESOS</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${e.categorias}">
+                            <td th:text="${c.nombre}">VIP</td>
+                            <td th:text="|₡${#numbers.formatInteger(c.precio, 1, 'WHITESPACE')}|">₡0</td>
+                            <td th:text="${c.vendidos}">0</td>
+                            <td th:text="${c.disponibles}">0</td>
+                            <td th:text="|₡${#numbers.formatInteger(c.ingresos, 1, 'WHITESPACE')}|">₡0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(e.categorias)}">
+                            <td colspan="5" class="text-center text-secondary py-3">
+                                Este evento aún no tiene categorías de boletos.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card" th:if="${#lists.isEmpty(eventos)}">
+                <div class="card-body text-center text-secondary py-5">
+                    No hay eventos que coincidan con el filtro.
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>
