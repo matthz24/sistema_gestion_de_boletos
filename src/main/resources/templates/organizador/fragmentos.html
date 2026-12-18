@@ -81,7 +81,6 @@
             <small class="rol-admin">ORGANIZADOR</small>
 
             <nav class="navegacion-admin" aria-label="Navegación de organizador">
-                <span class="nav-inactivo"><span>○</span> Resumen</span>
                 <a th:classappend="${menuActivo == 'mis-eventos'} ? ' activo' : ''"
                    th:href="@{/organizador/eventos/mis-eventos}">
                     <span>○</span> Mis eventos
@@ -98,7 +97,6 @@
                    th:href="@{/organizador/eventos/estadisticas}">
                     <span>○</span> Estadísticas de ventas
                 </a>
-                <span class="nav-inactivo"><span>○</span> Ajustes</span>
             </nav>
 
             <div class="usuario-admin">
@@ -133,7 +131,6 @@
                    th:href="@{/admin/panel}">
                     <span>○</span> Panel global
                 </a>
-                <span class="nav-inactivo"><span>○</span> Configuración</span>
             </nav>
             <div class="usuario-admin"><span class="avatar">A</span><span><strong>Administrador</strong><small>Cuenta activa</small></span></div>
         </aside>
